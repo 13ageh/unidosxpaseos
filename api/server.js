@@ -1,22 +1,26 @@
 const express = require('express');
 const cors = require('cors');
-require('dotenv').config();
-const eventRoutes = require('./routes/events'); // Agrega esta línea
-
-// Importar rutas
-const authRoutes = require('./routes/auth');
+require('dotenv').config(); // En local te sirve para leer tu archivo .env
 
 const app = express();
 
 // Middlewares
-app.use(cors()); // Permite peticiones desde tu frontend
-app.use(express.json()); // Permite leer JSON en las peticiones
+app.use(cors());
+app.use(express.json());
 
-// Rutas de la API
+// Importar todas las rutas
+const authRoutes = require('./routes/auth');
+const eventRoutes = require('./routes/events');
+const ticketRoutes = require('./routes/tickets'); // <-- NUEVO
+const whatsappRoutes = require('./routes/whatsapp'); // <-- NUEVO
+
+// Montar las rutas
 app.use('/api/auth', authRoutes);
 app.use('/api/events', eventRoutes);
+app.use('/api/tickets', ticketRoutes); // <-- NUEVO
+app.use('/webhook', whatsappRoutes); // <-- NUEVO
 
-// Ruta de prueba para ver si el servidor está vivo
+// Ruta de prueba
 app.get('/', (req, res) => {
     res.send('API de Unidos por Paseos funcionando correctamente 🚀');
 });
