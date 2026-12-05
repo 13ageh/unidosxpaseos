@@ -2,25 +2,24 @@ const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
 
-// Middlewares
+// 1. PRIMERO creamos la aplicación
+const app = express();
+
+// 2. DESPUÉS configuramos los middlewares
 app.use(cors());
 app.use(express.json()); // Importante: Meta enviará JSON en el webhook
 
-// Importar rutas
+// 3. Importar rutas (pueden ir aquí o arriba, no afecta)
 const authRoutes = require('./routes/auth');
 const eventRoutes = require('./routes/events');
-const ticketRoutes = require('./routes/tickets'); // NUEVA: Rutas de tickets
-const whatsappRoutes = require('./routes/whatsapp'); // NUEVA: Webhook de WhatsApp
+const ticketRoutes = require('./routes/tickets');
+const whatsappRoutes = require('./routes/whatsapp');
 
-const app = express();
-
-
-
-// Rutas de la API
+// 4. Montar las rutas
 app.use('/api/auth', authRoutes);
 app.use('/api/events', eventRoutes);
-app.use('/api/tickets', ticketRoutes); // NUEVA
-app.use('/webhook', whatsappRoutes); // NUEVA: Meta requiere que la ruta sea accesible
+app.use('/api/tickets', ticketRoutes);
+app.use('/webhook', whatsappRoutes);
 
 // Ruta de prueba
 app.get('/', (req, res) => {
