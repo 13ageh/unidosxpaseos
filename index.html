@@ -234,6 +234,47 @@
     </div>
   </section>
 
+    <!-- ======================= SECCIÓN DE REPORTES (TICKETS) ======================= -->
+  <section class="section section-activities" id="reportes" style="background: #fff;">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Reportar un Problema</h2>
+          <p class="section-subtitle">¿Tienes alguna fuga, bache, luminaria fundida o problema en la colonia? Déjanos tu reporte y lo atenderemos a la brevedad.</p>
+        </div>
+      </div>
+
+      <!-- Formulario con el estilo de tarjeta (proj-card) -->
+      <div class="proj-card" style="max-width: 700px; margin: 0 auto;">
+        <form id="form-ticket">
+          
+          <div class="input-group">
+            <label for="telefono">Tu número de WhatsApp (opcional)</label>
+            <input type="tel" id="telefono" name="telefono" placeholder="Ej. 521234567890">
+            <small style="color: #666; font-size: 0.8rem; margin-top: 5px; display: block;">Si lo proporcionas, podremos contactarte por WhatsApp para dar seguimiento.</small>
+          </div>
+          
+          <div class="input-group">
+            <label for="asunto">Asunto</label>
+            <input type="text" id="asunto" name="asunto" required placeholder="Ej: Fuga de agua en la calle Paseos...">
+          </div>
+          
+          <div class="input-group">
+            <label for="descripcion">Descripción del problema</label>
+            <textarea id="descripcion" name="descripcion" required rows="4" placeholder="Cuéntanos qué está pasando, dónde ocurrió y desde cuándo..."></textarea>
+          </div>
+          
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 15px;">
+            Enviar Reporte
+          </button>
+        </form>
+        
+        <!-- Aquí aparecerá el mensaje de éxito o error -->
+        <p id="mensaje-ticket" style="font-weight: bold; margin-top: 15px; text-align: center;"></p>
+      </div>
+    </div>
+  </section>
+
   <!-- ======================= FOOTER ======================= -->
   <footer class="footer" id="contacto">
     <div class="container footer-grid">
