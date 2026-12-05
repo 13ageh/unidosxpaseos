@@ -1,7 +1,7 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { v4: uuidv4 } = require('uuid'); // <-- AGREGADO: Para generar IDs de usuarios
+const crypto = require('crypto');
 const pool = require('../config/db');
 
 const router = express.Router();
@@ -99,7 +99,7 @@ router.post('/register', async (req, res) => {
 
         const salt = await bcrypt.genSalt(10);
         const hashedPassword = await bcrypt.hash(password, salt);
-        const newId = uuidv4();
+        const newId = crypto.randomUUID();
         const userRole = role || 'vecino';
         const userStatus = 'active';
         const userPhone = phone || null;
