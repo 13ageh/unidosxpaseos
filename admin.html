@@ -133,6 +133,69 @@
         </tbody>
       </table>
     </div>
+
+        <!-- Tabla de Tickets (CRM) -->
+    <div class="admin-card" style="margin-top: 30px;">
+      <h2>Gestión de Tickets (Reportes de Vecinos)</h2>
+      <p style="margin-bottom: 15px; color: #666; font-size: 0.9rem;">Aquí puedes ver los reportes enviados desde la web y desde WhatsApp.</p>
+      
+      <div style="overflow-x: auto;">
+        <table class="table-events">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Fecha</th>
+              <th>Origen</th>
+              <th>Teléfono</th>
+              <th>Asunto</th>
+              <th>Descripción</th>
+              <th>Estado</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tickets-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Sección de Usuarios -->
+    <div class="admin-card" style="margin-top: 30px;">
+      <h2>Crear Nuevo Usuario</h2>
+      <form id="user-form">
+        <div class="form-grid">
+          <div><label>Nombre(s)</label><input type="text" id="user-first-name" required /></div>
+          <div><label>Apellidos</label><input type="text" id="user-last-name" /></div>
+          <div><label>Correo Electrónico</label><input type="email" id="user-email" required /></div>
+          <div><label>Teléfono</label><input type="tel" id="user-phone" /></div>
+          <div><label>Contraseña</label><input type="password" id="user-password" required /></div>
+          <div>
+            <label>Rol</label>
+            <select id="user-role" required style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px;">
+              <option value="vecino">Vecino</option>
+              <option value="staff_admin">Staff Admin</option>
+              <option value="super_admin">Super Admin</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="margin-top: 15px;">Registrar Usuario</button>
+      </form>
+      <p id="mensaje-usuario" style="font-weight: bold; margin-top: 15px;"></p>
+    </div>
+
+    <!-- Tabla de Usuarios Registrados -->
+    <div class="admin-card" style="margin-top: 30px;">
+      <h2>Usuarios Registrados</h2>
+      <div style="overflow-x: auto;">
+        <table class="table-events">
+          <thead>
+            <tr>
+              <th>Nombre</th><th>Correo</th><th>Teléfono</th><th>Rol</th><th>Estado</th><th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="users-table-body"></tbody>
+        </table>
+      </div>
+    </div>
   </main>
 
   <!-- SCRIPT DE SEGURIDAD (Auth Guard) -->

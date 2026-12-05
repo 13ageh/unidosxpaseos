@@ -174,4 +174,105 @@ document.addEventListener("DOMContentLoaded", async () => {
     formTitle.textContent = 'Crear Nueva Actividad';
     btnCancel.style.display = 'none';
   }
+
+    // ==========================================
+  // LÓGICA DE TICKETS Y USUARIOS
+  // ==========================================
+  const BASE_API_URL = 'https://api.unidosxpaseos.com.mx/api';
+  const ticketsTableBody = document.getElementById('tickets-table-body');
+  const usersTableBody = document.getElementById('users-table-body');
+
+  // --- TICKETS ---
+  async function renderTicketsTable() {
+    if (!ticketsTableBody) return;
+    try {
+      const response = await fetch(`${BASE_API_URL}/tickets`);
+      const tickets = await response.json();
+      ticketsTableBody.innerHTML = '';
+      tickets.forEach(ticket => {
+        let color = ticket.status === 'Abierto' ? '#D32F2F' : (ticket.status === 'En Proceso' ? '#F57C00' : '#388E3C');
+        ticketsTableBody.innerHTML += `
+          <tr>
+            <td>${ticket.id}</td>
+            <td>${new Date(ticket.created_at).toLocaleString()}</td>
+            <td>WEB</td>
+            <td>${ticket.telefono || 'N/A'}</td>
+            <td><strong>${ticket.title}</strong></td>
+            <td>${ticket.description}</td>
+            <td style="color:${color}; font-weight:bold;">${ticket.status.toUpperCase()}</td>
+            <td>
+              <select onchange="cambiarEstadoTicket(${ticket.id}, this.value)" class="status-select">
+                <option value="Abierto" ${ticket.status === 'Abierto' ? 'selected' : ''}>Abierto</option>
+                <option value="En Proceso" ${ticket.status === 'En Proceso' ? 'selected' : ''}>En Proceso</option>
+                <option value="Cerrado" ${ticket.status === 'Cerrado' ? 'selected' : ''}>Cerrado</option>
+              </select>
+            </td>
+          </tr>`;
+      });
+    } catch (e) { ticketsTableBody.innerHTML = '<tr><td colspan="8">Error de conexión</td></tr>'; }
+  }
+  window.cambiarEstadoTicket = async function(id, estado) {
+    await fetch(`${BASE_API_URL}/tickets/${id}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ estado: estado })
+    });
+    renderTicketsTable();
+  };
+
+  // --- USUARIOS ---
+  async function renderUsersTable() {
+    if (!usersTableBody) return;
+    try {
+      const response = await fetch(`${BASE_API_URL}/auth/users`);
+      const users = await response.json();
+      usersTableBody.innerHTML = '';
+      users.forEach(u => {
+        usersTableBody.innerHTML += `
+          <tr>
+            <td>${u.first_name} ${u.last_name || ''}</td>
+            <td>${u.email}</td>
+            <td>${u.phone || 'N/A'}</td>
+            <td>${u.role}</td>
+            <td style="color: ${u.status === 'active' ? 'green' : 'red'}; font-weight:bold;">${u.status.toUpperCase()}</td>
+            <td>${u.status === 'active' ? `<button onclick="cambiarEstadoUsuario('${u.id}', 'suspended')" class="action-btn btn-delete">Suspender</button>` : `<button onclick="cambiarEstadoUsuario('${u.id}', 'active')" class="action-btn btn-edit">Activar</button>`}</td>
+          </tr>`;
+      });
+    } catch (e) { usersTableBody.innerHTML = '<tr><td colspan="6">Error de conexión</td></tr>'; }
+  }
+  window.cambiarEstadoUsuario = async function(id, status) {
+    await fetch(`${BASE_API_URL}/auth/users/${id}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: status })
+    });
+    renderUsersTable();
+  };
+
+  const userForm = document.getElementById('user-form');
+  if (userForm) {
+    userForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch(`${BASE_API_URL}/auth/register`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          first_name: document.getElementById('user-first-name').value,
+          last_name: document.getElementById('user-last-name').value,
+          email: document.getElementById('user-email').value,
+          phone: document.getElementById('user-phone').value,
+          password: document.getElementById('user-password').value,
+          role: document.getElementById('user-role').value
+        })
+      });
+      if (res.ok) {
+        alert('Usuario creado!');
+        document.getElementById('mensaje-usuario').textContent = '✅ Usuario creado con éxito';
+        document.getElementById('mensaje-usuario').style.color = 'green';
+        userForm.reset();
+        renderUsersTable();
+      } else {
+        alert('Error al crear usuario');
+      }
+    });
+  }
+
+  // Inicializar tablas
+  renderTicketsTable();
+  renderUsersTable();
 });
