@@ -1,0 +1,8 @@
+/* Archivo principal de estilos - Importa todos los módulos */
+@import url('base/variables.css');
+@import url('layout/navbar.css');
+@import url('layout/hero.css');
+@import url('components/projects.css');
+@import url('components/events.css');
+@import url('components/modals.css');
+@import url('layout/footer.css');

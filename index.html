@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unidos por Paseos · Paseos del Sol 2ª Sección</title>
+  <meta name="description" content="Plataforma comunitaria de Paseos del Sol, Segunda Sección. Avisos, proyectos, actividades y participación ciudadana." />
+
+  <link rel="icon" href="assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- ======================= NAVBAR ======================= -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="#inicio" class="brand">
+        <img src="assets/logo.png" alt="Unidos por Paseos" class="logo-img" />
+        <span class="logo-text">Unidos por Paseos</span>
+      </a>
+
+      <div class="nav-menu" id="nav-menu">
+        <nav class="nav-links">
+          <a href="#inicio">Inicio</a>
+          <a href="#proyectos">Proyectos</a>
+          <a href="#actividades">Actividades</a>
+          <a href="#servicios">Servicios</a>
+          <a href="#contacto">Contacto</a>
+        </nav>
+
+        <div class="nav-actions">
+          <button class="btn btn-outline" onclick="abrirModal('modal-login')">Iniciar Sesión</button>
+          <button class="btn btn-primary" onclick="abrirModal('modal-registro')">Únete</button>
+        </div>
+      </div>
+
+      <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Abrir menú">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================= HERO ======================= -->
+  <section class="hero" id="inicio">
+    <div class="hero-bg"></div>
+    <div class="hero-overlay"></div>
+
+    <div class="container hero-content">
+      <div class="hero-text">
+        <span class="badge">Plan Maestro 2026 - 2032</span>
+        <h1>Construyendo el futuro de <span class="text-orange">Paseos del Sol</span></h1>
+        <p>Participa en las decisiones de tu colonia, entérate de los proyectos, reporta necesidades y construyamos juntos una comunidad más segura y próspera.</p>
+        <div class="hero-buttons">
+          <a href="#actividades" class="btn btn-primary btn-lg">Ver Actividades</a>
+          <a href="#transparencia" class="btn btn-glass btn-lg">Ver Transparencia</a>
+        </div>
+      </div>
+
+      <!-- Tarjeta flotante estilo Glassmorphism -->
+      <div class="hero-card">
+        <div class="card-header">
+          <span class="icon">📢</span>
+          <span class="tag">Próximo Evento</span>
+        </div>
+        <h3 id="hero-event-title">Cargando actividades...</h3>
+        <p class="date" id="hero-event-date"></p>
+        <p class="desc" id="hero-event-desc"></p>
+        <a href="#actividades" class="card-link">Ver todas las actividades →</a>
+      </div>
+  </section>
+
+  <!-- ======================= PROYECTOS ======================= -->
+  <section class="section" id="proyectos">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Proyectos de la Comunidad</h2>
+          <p class="section-subtitle">Iniciativas a largo plazo alineadas a nuestro plan estratégico.</p>
+        </div>
+        <a href="#" class="btn btn-outline">Ver todos</a>
+      </div>
+
+      <div class="grid-3">
+        <div class="proj-card">
+          <div class="proj-icon bg-orange">🛠️</div>
+          <h3>Corredores Accesibles</h3>
+          <p>Mejoramiento de banquetas, rampas y cruces seguros en la avenida principal.</p>
+          <div class="progress-bar"><div class="progress" style="width: 75%;"></div></div>
+          <span class="status">Avance: 75%</span>
+        </div>
+
+        <div class="proj-card">
+          <div class="proj-icon bg-yellow">🌳</div>
+          <h3>Inventario de Arbolado</h3>
+          <p>Diagnóstico georreferenciado de la salud y riesgo de los árboles en la sección.</p>
+          <div class="progress-bar"><div class="progress" style="width: 30%;"></div></div>
+          <span class="status">Avance: 30%</span>
+        </div>
+
+        <div class="proj-card">
+          <div class="proj-icon bg-brown">🏛️</div>
+          <h3>Casa de Colonos Activa</h3>
+          <p>Rehabilitación del espacio para talleres, capacitaciones y servicios comunitarios.</p>
+          <div class="progress-bar"><div class="progress" style="width: 90%;"></div></div>
+          <span class="status">Avance: 90%</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= ACTIVIDADES (DINÁMICO) ======================= -->
+  <section class="section section-activities" id="actividades">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Próximas Actividades</h2>
+          <p class="section-subtitle">Eventos, talleres y jornadas para toda la comunidad. ¡Te esperamos!</p>
+        </div>
+        <a href="#contacto" class="btn btn-outline">Suscríbete al boletín</a>
+      </div>
+
+      <!-- ESTE ES EL CONTENEDOR QUE LLENA EL JAVASCRIPT -->
+      <div class="grid-activities" id="activities-container">
+        <!-- Contenido dinámico generado por JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= SERVICIOS ======================= -->
+  <section class="section" id="servicios">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">¿Qué servicios impulsamos?</h2>
+          <p class="section-subtitle">Programas gratuitos y de apoyo para nuestra comunidad.</p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="proj-card">
+          <div class="proj-icon bg-orange">⚖️</div>
+          <h3>Mediación Vecinal y Asesoría</h3>
+          <p>Apoyo legal y resolución pacífica de conflictos para mantener la armonía en la colonia.</p>
+        </div>
+
+        <div class="proj-card">
+          <div class="proj-icon bg-yellow">🧠</div>
+          <h3>Orientación Psicológica</h3>
+          <p>Espacios de escucha y apoyo emocional para niños, jóvenes y adultos.</p>
+        </div>
+
+        <div class="proj-card">
+          <div class="proj-icon bg-brown">🎓</div>
+          <h3>Talleres y Capacitación</h3>
+          <p>Actividades culturales, deportivas y de formación para todas las edades.</p>
+        </div>
+
+        <div class="proj-card">
+          <div class="proj-icon bg-orange">🤝</div>
+          <h3>Vinculación y Trabajo Social</h3>
+          <p>Conectamos a vecinos con universidades, autoridades y programas de apoyo social.</p>
+        </div>
+
+        <div class="proj-card">
+          <div class="proj-icon bg-yellow">🐾</div>
+          <h3>Protección Animal</h3>
+          <p>Campañas de concientización, adopción y cuidado de la fauna en nuestro entorno.</p>
+        </div>
+
+        <div class="proj-card">
+          <div class="proj-icon bg-brown">👵</div>
+          <h3>Atención a Adultos Mayores</h3>
+          <p>Actividades de integración, acompañamiento y cuidado para nuestros abuelos.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= BANNER DE VENTAS ======================= -->
+  <section class="banner" style="background-color: var(--primary); background-image: none;">
+    <div class="container banner-inner" style="align-items: center;">
+      <div class="banner-text">
+        <h2 style="color: white; display: flex; align-items: center; gap: 10px;">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+          Únete al Grupo de Ventas
+        </h2>
+        <p style="color: rgba(255,255,255,0.9);">Un espacio para emprendedores y negocios de nuestra comunidad. Da a conocer tus productos, conecta con más clientes y apoya el consumo local.</p>
+      </div>
+      <a href="https://wa.me/523314128723?text=Hola,%20quiero%20unirme%20al%20grupo%20de%20ventas" target="_blank" class="btn btn-white btn-lg" style="background: #25D366; color: white; border: none;">
+        Unirme por WhatsApp
+      </a>
+    </div>
+  </section>
+
+  <!-- ======================= FOOTER ======================= -->
+  <footer class="footer" id="contacto">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <h3>Unidos por Paseos</h3>
+        <p>Asociación Vecinal de Paseos del Sol, Segunda Sección. Trabajando en colaboración con Paz y Reconstrucción del Tejido Social A.C.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Enlaces Rápidos</h4>
+        <a href="#inicio">Inicio</a>
+        <a href="#proyectos">Proyectos</a>
+        <a href="#transparencia">Transparencia</a>
+      </div>
+      <div class="footer-links">
+        <h4>Legal</h4>
+        <a href="#">Aviso de Privacidad</a>
+        <a href="#">Términos de Uso</a>
+      </div>
+      <div class="footer-contact">
+        <h4>Contacto</h4>
+        <p>📍 Casa de Colonos, Paseos del Sol 2da Sección, Zapopan, Jal.</p>
+        <p>✉️ unidosporpaseos.transforma@gmail.com</p>
+        <p>📞 33 1412 8723</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Unidos por Paseos. Todos los derechos reservados.</p>
+    </div>
+  </footer>
+
+  <!-- ======================= MODALES ======================= -->
+  
+  <!-- Modal de Iniciar Sesión -->
+  <div class="modal-overlay" id="modal-login">
+    <div class="modal-content">
+      <button class="modal-close" onclick="cerrarModal('modal-login')">&times;</button>
+      <div class="modal-header">
+        <h2>Bienvenido de nuevo</h2>
+        <p>Ingresa a tu cuenta para gestionar tu comunidad.</p>
+      </div>
+      <!-- FORMULARIO CON ID PARA EL LOGIN DEL ADMIN -->
+      <form id="login-form">
+        <div class="input-group">
+          <label>Correo electrónico o Usuario</label>
+          <input type="text" id="login-user" placeholder="Ingresa tu usuario" required>
+        </div>
+        <div class="input-group">
+          <label>Contraseña</label>
+          <input type="password" id="login-pass" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Entrar</button>
+        <p class="modal-footer-text">¿No tienes cuenta? <a href="#" onclick="cerrarModal('modal-login'); abrirModal('modal-registro');">Regístrate aquí</a></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Registro (Únete) -->
+  <div class="modal-overlay" id="modal-registro">
+    <div class="modal-content">
+      <button class="modal-close" onclick="cerrarModal('modal-registro')">&times;</button>
+      <div class="modal-header">
+        <h2>Únete a la Comunidad</h2>
+        <p>Regístrate para participar en las decisiones de Paseos del Sol.</p>
+      </div>
+      <form onsubmit="event.preventDefault(); alert('Demo: Usuario registrado con éxito.');">
+        <div class="input-group">
+          <label>Nombre completo</label>
+          <input type="text" placeholder="Tu nombre" required>
+        </div>
+        <div class="input-group">
+          <label>Correo electrónico</label>
+          <input type="email" placeholder="tu@correo.com" required>
+        </div>
+        <div class="input-group">
+          <label>Contraseña</label>
+          <input type="password" placeholder="Crea una contraseña segura" required>
+        </div>
+        <label class="checkbox-group">
+          <input type="checkbox" required>
+          <span>Acepto el Aviso de Privacidad y el tratamiento de mis datos.</span>
+        </label>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Crear mi cuenta</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SCRIPT TIPO MÓDULO -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
