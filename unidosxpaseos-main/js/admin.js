@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   // 2. CONFIGURACIÓN DE LA API
   // ==========================================
   // Apuntamos al backend en la nube de Hostinger
-  const BASE_API_URL = 'http://localhost:3000/api'; // <--- AQUÍ EL CAMBIO CUANDO SUBAS A HOSTINGER, PON LA URL DE TU BACKEND
+  const BASE_API_URL = 'https://api.unidosxpaseos.com.mx/api'; // <--- AQUÍ EL CAMBIO CUANDO SUBAS A HOSTINGER, PON LA URL DE TU BACKEND
   const EVENTS_API_URL = `${BASE_API_URL}/events`;
   const TICKETS_API_URL = `${BASE_API_URL}/tickets`;
 
