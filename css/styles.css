@@ -6,3 +6,9 @@
 @import url('components/events.css');
 @import url('components/modals.css');
 @import url('layout/footer.css');
+/* Agrega esto al final de tu styles.css */
+textarea:focus {
+    border-color: var(--primary) !important;
+    background-color: #ffffff !important;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.1); /* Un halo naranja suave */
+}
