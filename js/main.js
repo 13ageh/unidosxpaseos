@@ -3,102 +3,82 @@ import { initMobileMenu } from './modules/mobileMenu.js';
 import { initScrollAnimations } from './modules/animations.js';
 import { renderEvents } from './modules/render.js';
 
-document.addEventListener("DOMContentLoaded", () => {
-  // Ejecutamos todas las funciones modulares
+document.addEventListener("DOMContentLoaded", async () => {
+  
+  // ==========================================
+  // 1. INICIALIZAR MÓDULOS (Menús, modales, etc.)
+  // ==========================================
   initModals();
   initMobileMenu();
   initScrollAnimations();
-  renderEvents();
-});
-// Lógica para enviar tickets
-document.addEventListener('DOMContentLoaded', () => {
-    const formTicket = document.getElementById('form-ticket');
-    const mensajeTicket = document.getElementById('mensaje-ticket');
+  renderEvents(); 
 
-    if (formTicket) {
-        formTicket.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const datos = {
-                telefono: document.getElementById('telefono').value.trim(),
-                asunto: document.getElementById('asunto').value.trim(),
-                descripcion: document.getElementById('descripcion').value.trim()
-            };
+  // ==========================================
+  // 2. LÓGICA PARA ENVIAR TICKETS DESDE LA WEB
+  // ==========================================
+  const formTicket = document.getElementById('form-ticket');
+  const mensajeTicket = document.getElementById('mensaje-ticket');
 
-            try {
-                const respuesta = await fetch('https://api.unidosxpaseos.com.mx/api/tickets', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(datos)
-                });
+  if (formTicket) {
+      formTicket.addEventListener('submit', async (e) => {
+          e.preventDefault();
 
-                if (respuesta.ok) {
-                    mensajeTicket.style.color = '#388E3C';
-                    mensajeTicket.textContent = '✅ ¡Reporte enviado con éxito! Ticket creado.';
-                    formTicket.reset();
-                } else {
-                    throw new Error('Error');
-                }
-            } catch (error) {
-                mensajeTicket.style.color = '#D32F2F';
-                mensajeTicket.textContent = '❌ Hubo un error al enviar el reporte.';
-            }
-        });
-    }
-});
+          const datos = {
+              telefono: document.getElementById('telefono').value.trim(),
+              asunto: document.getElementById('asunto').value.trim(),
+              descripcion: document.getElementById('descripcion').value.trim()
+          };
 
-// ==========================================
-// LÓGICA PARA ENVIAR TICKETS DESDE LA WEB
-// ==========================================
-document.addEventListener('DOMContentLoaded', () => {
-    const formTicket = document.getElementById('form-ticket');
-    const mensajeTicket = document.getElementById('mensaje-ticket');
+          const btnSubmit = formTicket.querySelector('button[type="submit"]');
+          const textoOriginal = btnSubmit.textContent;
+          btnSubmit.textContent = 'Enviando...';
+          btnSubmit.disabled = true;
 
-    if (formTicket) {
-        formTicket.addEventListener('submit', async (e) => {
-            e.preventDefault(); // Evita que la página se recargue
+          try {
+              const respuesta = await fetch('https://api.unidosxpaseos.com.mx/api/tickets', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(datos)
+              });
 
-            // 1. Recopilar los datos del formulario
-            const datos = {
-                telefono: document.getElementById('telefono').value.trim(),
-                asunto: document.getElementById('asunto').value.trim(),
-                descripcion: document.getElementById('descripcion').value.trim()
-            };
+              if (respuesta.ok) {
+                  mensajeTicket.style.color = '#388E3C';
+                  mensajeTicket.textContent = '✅ ¡Reporte enviado con éxito! Ticket creado.';
+                  formTicket.reset();
+              } else {
+                  throw new Error('Error en el servidor');
+              }
+          } catch (error) {
+              console.error(error);
+              mensajeTicket.style.color = '#D32F2F';
+              mensajeTicket.textContent = '❌ Hubo un error al enviar el reporte. Intenta de nuevo más tarde.';
+          } finally {
+              btnSubmit.textContent = textoOriginal;
+              btnSubmit.disabled = false;
+          }
+      });
+  }
 
-            // Cambiar el botón para que el usuario sepa que está cargando
-            const btnSubmit = formTicket.querySelector('button[type="submit"]');
-            const textoOriginal = btnSubmit.textContent;
-            btnSubmit.textContent = 'Enviando...';
-            btnSubmit.disabled = true;
+  // ==========================================
+  // 3. CARGAR EL EVENTO DESTACADO EN LA TARJETA HERO
+  // ==========================================
+  try {
+      const response = await fetch('https://api.unidosxpaseos.com.mx/api/events');
+      const events = await response.json();
 
-            try {
-                // 2. Hacer la petición POST a tu API en Hostinger
-                const respuesta = await fetch('https://api.unidosxpaseos.com.mx/api/tickets', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(datos)
-                });
+      // Buscar el evento que esté marcado como destacado
+      const featuredEvent = events.find(event => event.is_featured === 1 || event.is_featured === true);
 
-                if (respuesta.ok) {
-                    // Éxito
-                    mensajeTicket.style.color = '#388E3C'; // Verde
-                    mensajeTicket.textContent = '✅ ¡Reporte enviado con éxito! Ticket creado.';
-                    formTicket.reset(); // Limpiar el formulario
-                } else {
-                    // Error del servidor
-                    throw new Error('Error en el servidor');
-                }
-            } catch (error) {
-                // Error de red o código
-                console.error(error);
-                mensajeTicket.style.color = '#D32F2F'; // Rojo
-                mensajeTicket.textContent = '❌ Hubo un error al enviar el reporte. Intenta de nuevo más tarde.';
-            } finally {
-                // Restaurar el botón
-                btnSubmit.textContent = textoOriginal;
-                btnSubmit.disabled = false;
-            }
-        });
-    }
+      if (featuredEvent) {
+          document.getElementById('hero-event-title').textContent = featuredEvent.title;
+          document.getElementById('hero-event-date').textContent = `📅 ${featuredEvent.dateDay} de ${featuredEvent.dateMonth}`;
+          // Asegurarse de leer la propiedad correcta (desc o description)
+          document.getElementById('hero-event-desc').textContent = featuredEvent.description || featuredEvent.desc;
+      } else {
+          console.log("No se encontró ningún evento destacado en la base de datos.");
+      }
+  } catch (error) {
+      console.error("Error al cargar el evento destacado:", error);
+  }
+
 });
