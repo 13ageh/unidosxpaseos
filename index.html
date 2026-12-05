@@ -28,6 +28,7 @@
           <a href="#proyectos">Proyectos</a>
           <a href="#actividades">Actividades</a>
           <a href="#servicios">Servicios</a>
+          <a href="#reportes">Reportes</a> <!-- NUEVO ENLACE AGREGADO AQUÍ -->
           <a href="#contacto">Contacto</a>
         </nav>
 
@@ -182,59 +183,8 @@
       </div>
     </div>
   </section>
-  <!-- ======================= NUEVA SECCIÓN: REPORTES / TICKETS ======================= -->
-  <section class="section section-activities" id="reportes" style="background: #fff;">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title">Reportar un Problema</h2>
-          <p class="section-subtitle">¿Tienes alguna fuga, bache o problema en la colonia? Déjanos tu reporte y lo atenderemos a la brevedad.</p>
-        </div>
-      </div>
 
-      <div class="proj-card" style="max-width: 700px; margin: 0 auto;">
-        <form id="form-ticket">
-          <div class="input-group">
-            <label for="telefono">Tu número de WhatsApp (opcional)</label>
-            <input type="tel" id="telefono" name="telefono" placeholder="Ej. 521234567890">
-            <small style="color: #666; font-size: 0.8rem; margin-top: 5px; display: block;">Si lo proporcionas, podremos contactarte por WhatsApp para dar seguimiento.</small>
-          </div>
-          
-          <div class="input-group">
-            <label for="asunto">Asunto</label>
-            <input type="text" id="asunto" name="asunto" required placeholder="Ej: Fuga de agua en la calle...">
-          </div>
-          
-          <div class="input-group">
-            <label for="descripcion">Descripción del problema</label>
-            <textarea id="descripcion" name="descripcion" required rows="4" placeholder="Cuéntanos qué está pasando, dónde ocurrió y desde cuándo..."></textarea>
-          </div>
-          
-          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 15px;">
-            Enviar Reporte
-          </button>
-        </form>
-        <p id="mensaje-ticket" style="font-weight: bold; margin-top: 15px; text-align: center;"></p>
-      </div>
-    </div>
-  </section>
-  <!-- ======================= BANNER DE VENTAS ======================= -->
-  <section class="banner" style="background-color: var(--primary); background-image: none;">
-    <div class="container banner-inner" style="align-items: center;">
-      <div class="banner-text">
-        <h2 style="color: white; display: flex; align-items: center; gap: 10px;">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-          Únete al Grupo de Ventas
-        </h2>
-        <p style="color: rgba(255,255,255,0.9);">Un espacio para emprendedores y negocios de nuestra comunidad. Da a conocer tus productos, conecta con más clientes y apoya el consumo local.</p>
-      </div>
-      <a href="https://wa.me/523314128723?text=Hola,%20quiero%20unirme%20al%20grupo%20de%20ventas" target="_blank" class="btn btn-white btn-lg" style="background: #25D366; color: white; border: none;">
-        Unirme por WhatsApp
-      </a>
-    </div>
-  </section>
-
-    <!-- ======================= SECCIÓN DE REPORTES (TICKETS) ======================= -->
+  <!-- ======================= NUEVA SECCIÓN: REPORTES / TICKETS (ÚNICA) ======================= -->
   <section class="section section-activities" id="reportes" style="background: #fff;">
     <div class="container">
       <div class="section-header">
@@ -261,7 +211,8 @@
           
           <div class="input-group">
             <label for="descripcion">Descripción del problema</label>
-<textarea id="descripcion" name="descripcion" required rows="4" placeholder="Cuéntanos qué está pasando, dónde ocurrió y desde cuándo..." style="width: 100%; padding: 12px 16px; border: 1px solid #e2e8f0; border-radius: 8px; background-color: #f8fafc; font-family: inherit; font-size: 1rem; color: #334155; min-height: 120px; resize: vertical; outline: none; transition: all 0.2s;"></textarea>          </div>
+            <textarea id="descripcion" name="descripcion" required rows="4" placeholder="Cuéntanos qué está pasando, dónde ocurrió y desde cuándo..." style="width: 100%; padding: 12px 16px; border: 1px solid #e2e8f0; border-radius: 8px; background-color: #f8fafc; font-family: inherit; font-size: 1rem; color: #334155; min-height: 120px; resize: vertical; outline: none; transition: all 0.2s;"></textarea>
+          </div>
           
           <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 15px;">
             Enviar Reporte
@@ -271,6 +222,22 @@
         <!-- Aquí aparecerá el mensaje de éxito o error -->
         <p id="mensaje-ticket" style="font-weight: bold; margin-top: 15px; text-align: center;"></p>
       </div>
+    </div>
+  </section>
+
+  <!-- ======================= BANNER DE VENTAS ======================= -->
+  <section class="banner" style="background-color: var(--primary); background-image: none;">
+    <div class="container banner-inner" style="align-items: center;">
+      <div class="banner-text">
+        <h2 style="color: white; display: flex; align-items: center; gap: 10px;">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+          Únete al Grupo de Ventas
+        </h2>
+        <p style="color: rgba(255,255,255,0.9);">Un espacio para emprendedores y negocios de nuestra comunidad. Da a conocer tus productos, conecta con más clientes y apoya el consumo local.</p>
+      </div>
+      <a href="https://wa.me/523314128723?text=Hola,%20quiero%20unirme%20al%20grupo%20de%20ventas" target="_blank" class="btn btn-white btn-lg" style="background: #25D366; color: white; border: none;">
+        Unirme por WhatsApp
+      </a>
     </div>
   </section>
 
@@ -285,6 +252,7 @@
         <h4>Enlaces Rápidos</h4>
         <a href="#inicio">Inicio</a>
         <a href="#proyectos">Proyectos</a>
+        <a href="#reportes">Reportes</a>
         <a href="#transparencia">Transparencia</a>
       </div>
       <div class="footer-links">
