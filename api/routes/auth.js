@@ -92,7 +92,7 @@ router.post('/register', permitir('staff_admin', 'super_admin'), async (req, res
         return res.status(400).json({ error: 'El nombre, correo y contraseña son obligatorios' });
     }
 
-    if (role && !['vecino', 'expositor', 'staff_admin', 'super_admin'].includes(role)) {
+    if (role && !['colono', 'expositor', 'staff_admin', 'super_admin'].includes(role)) {
         return res.status(400).json({ error: 'Rol no válido' });
     }
     if (role === 'super_admin' && req.user.role !== 'super_admin') {
@@ -111,7 +111,7 @@ router.post('/register', permitir('staff_admin', 'super_admin'), async (req, res
         const salt = await bcrypt.genSalt(10);
         const hashedPassword = await bcrypt.hash(password, salt);
         const newId = crypto.randomUUID();
-        const userRole = role || 'vecino';
+        const userRole = role || 'colono';
         const userStatus = 'active';
         const userPhone = phone || null;
         const lastNameValue = last_name || '';
@@ -157,8 +157,8 @@ router.put('/users/:id', permitir('super_admin'), async (req, res) => {
             return res.status(400).json({ error: 'No puedes modificar tu propia cuenta' });
         }
 
-        const rolesValidos = ['vecino', 'expositor', 'staff_admin', 'super_admin'];
-        const statusValidos = ['active', 'inactive', 'suspended'];
+        const rolesValidos = ['colono', 'expositor', 'staff_admin', 'super_admin'];
+        const statusValidos = ['active', 'inactive', 'pending', 'suspended'];
 
         if (role && !rolesValidos.includes(role)) {
             return res.status(400).json({ error: 'Rol no válido' });

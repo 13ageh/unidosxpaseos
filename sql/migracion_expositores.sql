@@ -1,7 +1,10 @@
 -- Ejecutar UNA sola vez en phpMyAdmin (haz un respaldo antes)
 
--- Permite el rol 'expositor' (funciona si la columna era ENUM o texto)
-ALTER TABLE users MODIFY role VARCHAR(20) NOT NULL DEFAULT 'vecino';
+-- Agrega el rol 'expositor' (conserva los que ya existen)
+ALTER TABLE users MODIFY role ENUM('super_admin','staff_admin','colono','expositor') NOT NULL;
+
+-- Agrega el estado 'suspended', que usa el botón Suspender
+ALTER TABLE users MODIFY status ENUM('active','inactive','pending','suspended') DEFAULT 'active';
 
 -- Un evento con cuota es un bazar abierto a expositores
 ALTER TABLE events

@@ -221,7 +221,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ========== USUARIOS ==========
   // El staff agrega usuarios; solo el super_admin suspende o elimina
   const esSuper = usuario.role === 'super_admin';
-  const ETIQUETAS = { active: 'Activo', inactive: 'Inactivo', suspended: 'Suspendido' };
+  const ETIQUETAS = { active: 'Activo', inactive: 'Inactivo', suspended: 'Suspendido', pending: 'Pendiente' };
 
   async function cargarUsuarios() {
     let usuarios;
