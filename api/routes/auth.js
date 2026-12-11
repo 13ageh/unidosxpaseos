@@ -4,6 +4,7 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const pool = require('../config/db');
 
+const permitir = require('../middleware/auth');
 const router = express.Router();
 
 // ==========================================
@@ -84,11 +85,15 @@ router.post('/login', async (req, res) => {
 // ==========================================
 // RUTA POST: Crear un nuevo usuario (AGREGADO)
 // ==========================================
-router.post('/register', async (req, res) => {
+router.post('/register', permitir('super_admin'), async (req, res) => {
     const { first_name, last_name, email, password, role, phone } = req.body;
 
     if (!first_name || !email || !password) {
         return res.status(400).json({ error: 'El nombre, correo y contraseña son obligatorios' });
+    }
+
+    if (role && !['vecino', 'staff_admin', 'super_admin'].includes(role)) {
+        return res.status(400).json({ error: 'Rol no válido' });
     }
 
     try {
@@ -122,7 +127,7 @@ router.post('/register', async (req, res) => {
 // ==========================================
 // RUTA GET: Obtener todos los usuarios (AGREGADO)
 // ==========================================
-router.get('/users', async (req, res) => {
+router.get('/users', permitir('super_admin'), async (req, res) => {
     try {
         const [users] = await pool.query(
             'SELECT id, first_name, last_name, email, phone, role, status, created_at FROM users ORDER BY created_at DESC'
@@ -137,7 +142,7 @@ router.get('/users', async (req, res) => {
 // ==========================================
 // RUTA PUT: Actualizar estado o rol de un usuario (AGREGADO)
 // ==========================================
-router.put('/users/:id', async (req, res) => {
+router.put('/users/:id', permitir('super_admin'), async (req, res) => {
     const { id } = req.params;
     const { role, status } = req.body;
 

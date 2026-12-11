@@ -1,9 +1,11 @@
 const express = require('express');
+const permitir = require('../middleware/auth');
 const router = express.Router();
+const admin = permitir('staff_admin', 'super_admin');
 const db = require('../config/db');
 
 // GET: Obtener todos los tickets
-router.get('/', async (req, res) => {
+router.get('/', admin, async (req, res) => {
     try {
         const [rows] = await db.query('SELECT * FROM requests ORDER BY created_at DESC');
         res.json(rows);
@@ -29,9 +31,12 @@ router.post('/', async (req, res) => {
 });
 
 // PUT: Actualizar estado
-router.put('/:id', async (req, res) => {
+router.put('/:id', admin, async (req, res) => {
     const { id } = req.params;
     const { estado } = req.body;
+    if (!['Abierto', 'En Proceso', 'Cerrado'].includes(estado)) {
+        return res.status(400).json({ error: 'Estado no válido' });
+    }
     try {
         await db.query('UPDATE requests SET status = ? WHERE id = ?', [estado, id]);
         res.json({ mensaje: 'Estado actualizado' });

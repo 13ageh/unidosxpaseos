@@ -25,6 +25,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
           const datos = {
               telefono: document.getElementById('telefono').value.trim(),
+              categoria: document.getElementById('categoria').value,
               asunto: document.getElementById('asunto').value.trim(),
               descripcion: document.getElementById('descripcion').value.trim()
           };

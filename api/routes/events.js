@@ -1,6 +1,8 @@
 const express = require('express');
 const pool = require('../config/db');
+const permitir = require('../middleware/auth');
 const router = express.Router();
+const admin = permitir('staff_admin', 'super_admin');
 
 router.get('/', async (req, res) => {
     try {
@@ -9,7 +11,7 @@ router.get('/', async (req, res) => {
     } catch (error) { res.status(500).json({ error: 'Error al obtener eventos' }); }
 });
 
-router.post('/', async (req, res) => {
+router.post('/', admin, async (req, res) => {
     const { id, title, tag, dateDay, dateMonth, location, time, desc, image, featured } = req.body;
     try {
         await pool.query(
@@ -20,7 +22,7 @@ router.post('/', async (req, res) => {
     } catch (error) { res.status(500).json({ error: 'Error al crear evento' }); }
 });
 
-router.put('/:id', async (req, res) => {
+router.put('/:id', admin, async (req, res) => {
     const { id } = req.params;
     const { title, tag, dateDay, dateMonth, location, time, desc, image, featured } = req.body;
     try {
@@ -32,7 +34,7 @@ router.put('/:id', async (req, res) => {
     } catch (error) { res.status(500).json({ error: 'Error al actualizar evento' }); }
 });
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', admin, async (req, res) => {
     const { id } = req.params;
     try {
         await pool.query('DELETE FROM events WHERE id = ?', [id]);
