@@ -85,15 +85,21 @@ router.post('/login', async (req, res) => {
 // ==========================================
 // RUTA POST: Crear un nuevo usuario (AGREGADO)
 // ==========================================
-router.post('/register', permitir('super_admin'), async (req, res) => {
+router.post('/register', permitir('staff_admin', 'super_admin'), async (req, res) => {
     const { first_name, last_name, email, password, role, phone } = req.body;
 
     if (!first_name || !email || !password) {
         return res.status(400).json({ error: 'El nombre, correo y contraseña son obligatorios' });
     }
 
-    if (role && !['vecino', 'staff_admin', 'super_admin'].includes(role)) {
+    if (role && !['vecino', 'expositor', 'staff_admin', 'super_admin'].includes(role)) {
         return res.status(400).json({ error: 'Rol no válido' });
+    }
+    if (role === 'super_admin' && req.user.role !== 'super_admin') {
+        return res.status(403).json({ error: 'Solo un super admin puede crear otro super admin' });
+    }
+    if (String(password).length < 8) {
+        return res.status(400).json({ error: 'La contraseña debe tener al menos 8 caracteres' });
     }
 
     try {
@@ -127,7 +133,7 @@ router.post('/register', permitir('super_admin'), async (req, res) => {
 // ==========================================
 // RUTA GET: Obtener todos los usuarios (AGREGADO)
 // ==========================================
-router.get('/users', permitir('super_admin'), async (req, res) => {
+router.get('/users', permitir('staff_admin', 'super_admin'), async (req, res) => {
     try {
         const [users] = await pool.query(
             'SELECT id, first_name, last_name, email, phone, role, status, created_at FROM users ORDER BY created_at DESC'
@@ -147,7 +153,11 @@ router.put('/users/:id', permitir('super_admin'), async (req, res) => {
     const { role, status } = req.body;
 
     try {
-        const rolesValidos = ['vecino', 'staff_admin', 'super_admin'];
+        if (id === req.user.id) {
+            return res.status(400).json({ error: 'No puedes modificar tu propia cuenta' });
+        }
+
+        const rolesValidos = ['vecino', 'expositor', 'staff_admin', 'super_admin'];
         const statusValidos = ['active', 'inactive', 'suspended'];
 
         if (role && !rolesValidos.includes(role)) {
@@ -173,6 +183,26 @@ router.put('/users/:id', permitir('super_admin'), async (req, res) => {
         res.json({ message: 'Usuario actualizado correctamente' });
     } catch (error) {
         console.error('Error al actualizar usuario:', error);
+        res.status(500).json({ error: 'Error interno del servidor' });
+    }
+});
+
+// Eliminar usuario: solo super_admin
+router.delete('/users/:id', permitir('super_admin'), async (req, res) => {
+    if (req.params.id === req.user.id) {
+        return res.status(400).json({ error: 'No puedes eliminar tu propia cuenta' });
+    }
+    try {
+        const [resultado] = await pool.query('DELETE FROM users WHERE id = ?', [req.params.id]);
+        if (resultado.affectedRows === 0) {
+            return res.status(404).json({ error: 'Usuario no encontrado' });
+        }
+        res.json({ message: 'Usuario eliminado' });
+    } catch (error) {
+        if (error.code === 'ER_ROW_IS_REFERENCED_2') {
+            return res.status(409).json({ error: 'El usuario tiene registros asociados. Suspéndelo en su lugar.' });
+        }
+        console.error('Error al eliminar usuario:', error);
         res.status(500).json({ error: 'Error interno del servidor' });
     }
 });

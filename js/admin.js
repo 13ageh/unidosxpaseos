@@ -123,7 +123,8 @@ document.addEventListener('DOMContentLoaded', () => {
   let eventos = [];
   const campos = {
     title: 'event-title', tag: 'event-tag', dateDay: 'event-day', dateMonth: 'event-month',
-    location: 'event-location', time: 'event-time', desc: 'event-desc', image: 'event-image'
+    location: 'event-location', time: 'event-time', desc: 'event-desc', image: 'event-image',
+    fee: 'event-fee', paymentDeadline: 'event-deadline'
   };
 
   async function cargarEventos() {
@@ -157,6 +158,10 @@ document.addEventListener('DOMContentLoaded', () => {
   $('event-form').addEventListener('submit', async e => {
     e.preventDefault();
     const id = $('event-id').value;
+    if (Boolean($('event-fee').value) !== Boolean($('event-deadline').value)) {
+      alert('Para un bazar captura la cuota y la fecha límite de pago.');
+      return;
+    }
     const datos = { id: id || Date.now().toString(), featured: $('event-featured').checked };
     for (const [clave, campo] of Object.entries(campos)) datos[clave] = $(campo).value;
     try {
@@ -174,7 +179,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (editar) {
       const ev = eventos.find(x => String(x.id) === editar);
       if (!ev) return;
-      const valores = { ...ev, desc: ev.description, image: ev.image_url || '' };
+      const valores = { ...ev, desc: ev.description, image: ev.image_url || '', paymentDeadline: ev.payment_deadline };
       for (const [clave, campo] of Object.entries(campos)) $(campo).value = valores[clave] ?? '';
       $('event-id').value = ev.id;
       $('event-featured').checked = Boolean(ev.is_featured);
@@ -192,7 +197,30 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // ========== USUARIOS (solo super_admin) ==========
+  // ========== PAGOS ==========
+  async function cargarPagos() {
+    let pagos;
+    try {
+      pagos = await api('/pagos');
+    } catch (e) {
+      $('pagos-table-body').innerHTML = filaMensaje(6, e.message);
+      return;
+    }
+    $('pagos-table-body').innerHTML = pagos.length ? pagos.map(p => `
+      <tr>
+        <td>${esc(p.event_title)}</td>
+        <td>${esc(p.user_name)}</td>
+        <td>${esc(p.user_email)}</td>
+        <td>$${Number(p.amount).toFixed(2)}</td>
+        <td><strong>${esc(p.status)}</strong></td>
+        <td>${esc(p.mp_payment_id || '—')}</td>
+      </tr>`).join('') : filaMensaje(6, 'Todavía no hay pagos.');
+  }
+  document.querySelector('[data-ver="pagos"]').addEventListener('click', cargarPagos);
+
+  // ========== USUARIOS ==========
+  // El staff agrega usuarios; solo el super_admin suspende o elimina
+  const esSuper = usuario.role === 'super_admin';
   const ETIQUETAS = { active: 'Activo', inactive: 'Inactivo', suspended: 'Suspendido' };
 
   async function cargarUsuarios() {
@@ -210,16 +238,25 @@ document.addEventListener('DOMContentLoaded', () => {
         <td>${esc(u.phone || 'N/A')}</td>
         <td>${esc(u.role)}</td>
         <td style="color:${u.status === 'active' ? 'green' : '#D32F2F'}; font-weight:bold;">${esc(ETIQUETAS[u.status] || u.status)}</td>
-        <td>${String(u.id) === String(usuario.id) ? 'Tu cuenta' : `
+        <td>${String(u.id) === String(usuario.id) ? 'Tu cuenta' : !esSuper ? '—' : `
           <button class="action-btn ${u.status === 'active' ? 'btn-delete' : 'btn-edit'}"
             data-id="${esc(u.id)}" data-nuevo="${u.status === 'active' ? 'suspended' : 'active'}">
             ${u.status === 'active' ? 'Suspender' : 'Activar'}
-          </button>`}</td>
+          </button>
+          <button class="action-btn btn-delete" data-eliminar="${esc(u.id)}" data-correo="${esc(u.email)}">Eliminar</button>`}</td>
       </tr>`).join('');
   }
 
   $('users-table-body').addEventListener('click', async e => {
-    const { id, nuevo } = e.target.dataset;
+    const { id, nuevo, eliminar, correo } = e.target.dataset;
+    if (eliminar && confirm(`¿Eliminar definitivamente la cuenta ${correo}?`)) {
+      try {
+        await api(`/auth/users/${encodeURIComponent(eliminar)}`, 'DELETE');
+        await cargarUsuarios();
+      } catch (error) {
+        alert(error.message);
+      }
+    }
     if (!id) return;
     try {
       await api(`/auth/users/${encodeURIComponent(id)}`, 'PUT', { status: nuevo });
@@ -254,8 +291,6 @@ document.addEventListener('DOMContentLoaded', () => {
   // ========== INICIO ==========
   cargarTickets();
   cargarEventos();
-  if (usuario.role === 'super_admin') {
-    $('tab-usuarios').hidden = false;
-    cargarUsuarios();
-  }
+  if (!esSuper) $('opcion-super').remove();
+  cargarUsuarios();
 });

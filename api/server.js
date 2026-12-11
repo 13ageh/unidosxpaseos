@@ -18,6 +18,7 @@ const whatsappRoutes = require('./routes/whatsapp'); // <-- NUEVO
 app.use('/api/auth', authRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/tickets', ticketRoutes); // <-- NUEVO
+app.use('/api/pagos', require('./routes/pagos'));
 app.use('/webhook', whatsappRoutes); // <-- NUEVO
 
 // Ruta de prueba

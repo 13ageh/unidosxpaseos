@@ -64,7 +64,11 @@ export function initModals() {
           localStorage.setItem('paseos_user', JSON.stringify(data.user));
           
           // Redirigimos al panel de administración
-          window.location.href = 'admin.html';
+          const destino = {
+            super_admin: 'admin.html', staff_admin: 'admin.html', expositor: 'expositor.html'
+          }[data.user.role];
+          if (destino) window.location.href = destino;
+          else cerrarModal('modal-login');
         } else {
           // Error (contraseña incorrecta, cuenta bloqueada, etc.)
           alert(data.error || 'Error al iniciar sesión');

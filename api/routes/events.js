@@ -6,17 +6,17 @@ const admin = permitir('staff_admin', 'super_admin');
 
 router.get('/', async (req, res) => {
     try {
-        const [events] = await pool.query('SELECT * FROM events ORDER BY created_at DESC');
+        const [events] = await pool.query("SELECT *, DATE_FORMAT(payment_deadline, '%Y-%m-%d') AS payment_deadline FROM events ORDER BY created_at DESC");
         res.json(events);
     } catch (error) { res.status(500).json({ error: 'Error al obtener eventos' }); }
 });
 
 router.post('/', admin, async (req, res) => {
-    const { id, title, tag, dateDay, dateMonth, location, time, desc, image, featured } = req.body;
+    const { id, title, tag, dateDay, dateMonth, location, time, desc, image, featured, fee, paymentDeadline } = req.body;
     try {
         await pool.query(
-            'INSERT INTO events (id, title, tag, dateDay, dateMonth, location, time, description, image_url, is_featured) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            [id, title, tag, dateDay, dateMonth, location, time, desc, image, featured]
+            'INSERT INTO events (id, title, tag, dateDay, dateMonth, location, time, description, image_url, is_featured, fee, payment_deadline) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [id, title, tag, dateDay, dateMonth, location, time, desc, image, featured, fee || null, paymentDeadline || null]
         );
         res.status(201).json({ message: 'Evento creado' });
     } catch (error) { res.status(500).json({ error: 'Error al crear evento' }); }
@@ -24,11 +24,11 @@ router.post('/', admin, async (req, res) => {
 
 router.put('/:id', admin, async (req, res) => {
     const { id } = req.params;
-    const { title, tag, dateDay, dateMonth, location, time, desc, image, featured } = req.body;
+    const { title, tag, dateDay, dateMonth, location, time, desc, image, featured, fee, paymentDeadline } = req.body;
     try {
         await pool.query(
-            'UPDATE events SET title = ?, tag = ?, dateDay = ?, dateMonth = ?, location = ?, time = ?, description = ?, image_url = ?, is_featured = ? WHERE id = ?',
-            [title, tag, dateDay, dateMonth, location, time, desc, image, featured, id]
+            'UPDATE events SET title = ?, tag = ?, dateDay = ?, dateMonth = ?, location = ?, time = ?, description = ?, image_url = ?, is_featured = ?, fee = ?, payment_deadline = ? WHERE id = ?',
+            [title, tag, dateDay, dateMonth, location, time, desc, image, featured, fee || null, paymentDeadline || null, id]
         );
         res.json({ message: 'Evento actualizado' });
     } catch (error) { res.status(500).json({ error: 'Error al actualizar evento' }); }

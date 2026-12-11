@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expositores | Unidos por Paseos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    main { max-width: 700px; margin: 0 auto; padding: 24px 20px 60px; }
+    .barra { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; background: #fff; font-weight: 800; }
+    h1 { line-height: 1.2; margin-bottom: 8px; }
+    h2 { margin: 28px 0 12px; font-size: 1.2rem; }
+    .tarjeta { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 20px; margin-bottom: 16px; overflow-wrap: anywhere; }
+    .cuota { font-size: 1.6rem; font-weight: 800; margin: 12px 0; }
+  </style>
+</head>
+<body>
+  <header class="barra">
+    <span>Unidos por Paseos</span>
+    <button id="btn-logout" class="btn btn-outline btn-sm">Cerrar sesión</button>
+  </header>
+  <main>
+    <h1>Hola, <span id="nombre"></span></h1>
+    <p>Consulta los próximos bazares y paga tu lugar con tarjeta a través de Mercado Pago.</p>
+    <h2>Próximos bazares</h2>
+    <div id="bazares">Cargando…</div>
+    <h2>Mis pagos</h2>
+    <div id="pagos"></div>
+  </main>
+  <script type="module" src="js/expositor.js"></script>
+</body>
+</html>

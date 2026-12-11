@@ -79,7 +79,8 @@
     <nav class="tabs">
       <button class="btn btn-outline" data-ver="reportes">Reportes</button>
       <button class="btn btn-outline" data-ver="actividades">Actividades</button>
-      <button class="btn btn-outline" data-ver="usuarios" id="tab-usuarios" hidden>Usuarios</button>
+      <button class="btn btn-outline" data-ver="pagos">Pagos de bazar</button>
+      <button class="btn btn-outline" data-ver="usuarios">Usuarios</button>
     </nav>
 
     <section data-seccion="actividades" hidden>
@@ -127,6 +128,14 @@
           <div>
             <label>Horario</label>
             <input type="text" id="event-time" required placeholder="Ej: 10:00 AM" />
+          </div>
+          <div>
+            <label>Cuota para expositores en MXN (solo bazares)</label>
+            <input type="number" id="event-fee" min="1" step="0.01" placeholder="Vacío si no es bazar" />
+          </div>
+          <div>
+            <label>Fecha límite de pago</label>
+            <input type="date" id="event-deadline" />
           </div>
           <div class="full">
             <label>Descripción</label>
@@ -191,6 +200,16 @@
       </div>
     </section>
 
+    <section data-seccion="pagos" hidden>
+      <div class="admin-card">
+        <h2>Pagos de expositores</h2>
+        <table class="table-events">
+          <thead><tr><th>Bazar</th><th>Expositor</th><th>Correo</th><th>Monto</th><th>Estado</th><th>Operación MP</th></tr></thead>
+          <tbody id="pagos-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
     <section data-seccion="usuarios" hidden>
     <!-- Sección de Usuarios -->
     <div class="admin-card" style="margin-top: 30px;">
@@ -206,8 +225,9 @@
             <label>Rol</label>
             <select id="user-role" required style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px;">
               <option value="vecino">Vecino</option>
+              <option value="expositor">Expositor</option>
               <option value="staff_admin">Staff Admin</option>
-              <option value="super_admin">Super Admin</option>
+              <option value="super_admin" id="opcion-super">Super Admin</option>
             </select>
           </div>
         </div>
@@ -245,7 +265,9 @@
     } else {
       const user = JSON.parse(userStr);
       // Si no es admin, también lo pateamos
-      if (user.role !== 'super_admin' && user.role !== 'staff_admin') {
+      if (user.role === 'expositor') {
+        window.location.href = 'expositor.html';
+      } else if (user.role !== 'super_admin' && user.role !== 'staff_admin') {
         alert('Acceso denegado. No tienes permisos de administrador.');
         window.location.href = 'index.html';
       }
