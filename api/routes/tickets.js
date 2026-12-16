@@ -1,7 +1,7 @@
 const express = require('express');
 const permitir = require('../middleware/auth');
 const router = express.Router();
-const admin = permitir('staff_admin', 'super_admin');
+const admin = permitir.permiso('tickets');
 const db = require('../config/db');
 
 // GET: Obtener todos los tickets

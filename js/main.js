@@ -1,4 +1,5 @@
 import { initModals } from './modules/modals.js';
+import { montarMenuUsuario, usuarioActual } from './perfil.js';
 import { initMobileMenu } from './modules/mobileMenu.js';
 import { initScrollAnimations } from './modules/animations.js';
 import { renderEvents } from './modules/render.js';
@@ -9,6 +10,17 @@ document.addEventListener("DOMContentLoaded", async () => {
   // 1. INICIALIZAR MÓDULOS (Menús, modales, etc.)
   // ==========================================
   initModals();
+
+  // Si la persona ya inició sesión, en lugar de "Iniciar sesión" ve su nombre
+  const acciones = document.querySelector('.nav-actions');
+  const sesion = usuarioActual();
+  if (acciones && localStorage.getItem('paseos_token') && sesion.name) {
+    acciones.innerHTML = '<div id="menu-usuario"></div>';
+    const panel = { super_admin: 'admin.html', staff_admin: 'admin.html', expositor: 'expositor.html' }[sesion.role];
+    montarMenuUsuario(document.getElementById('menu-usuario'), {
+      enlaces: panel ? [{ texto: 'Mi panel', href: panel }] : []
+    });
+  }
   initMobileMenu();
   initScrollAnimations();
   renderEvents(); 

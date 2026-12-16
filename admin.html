@@ -54,6 +54,58 @@
       .tabla-reportes td { border: 0; padding: 4px; }
       .tabla-reportes td[data-t]::before { content: attr(data-t) ": "; color: var(--text-muted); font-size: .8rem; }
     }
+
+    /* ---- Reportes: secciones y tarjetas desplegables ---- */
+    .grupo { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); margin-top: 14px; overflow: hidden; }
+    .grupo > summary, .reporte > summary, .usuario > summary { list-style: none; cursor: pointer; }
+    .grupo > summary::-webkit-details-marker, .reporte > summary::-webkit-details-marker, .usuario > summary::-webkit-details-marker { display: none; }
+    .grupo > summary { display: flex; align-items: center; gap: 10px; padding: 14px 16px; font-weight: 800; background: #fafafa; }
+    .grupo > summary::before, .reporte > summary::after, .usuario > summary::after { content: '▸'; color: var(--text-muted); transition: transform .2s; }
+    .grupo > summary::before { order: -1; }
+    .grupo[open] > summary::before, .reporte[open] > summary::after, .usuario[open] > summary::after { transform: rotate(90deg); }
+    .punto { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+    .e-abierto { background: #D97706; } .e-proceso { background: #2563EB; } .e-resuelto { background: #16A34A; } .e-cancelado { background: #64748B; } .e-sin { background: #DC2626; }
+    .grupo-n { margin-left: auto; padding: 2px 10px; border-radius: 999px; background: #eef0f3; font-size: .85rem; }
+    .reporte { border-top: 1px solid var(--border); }
+    .reporte > summary { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 2px 12px; padding: 12px 16px; }
+    .reporte > summary::after { grid-column: 3; grid-row: 1 / span 2; }
+    .reporte > summary:hover, .usuario > summary:hover { background: #FFF8F2; }
+    .folio { grid-row: 1 / span 2; font-weight: 800; color: var(--text-muted); }
+    .reporte-titulo { font-weight: 700; overflow-wrap: anywhere; }
+    .reporte-meta { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .85rem; color: var(--text-muted); }
+    .etiqueta { display: inline-block; padding: 1px 10px; border-radius: 999px; background: #FFF3E0; color: var(--primary); font-size: .8rem; font-weight: 700; }
+    .reporte-cuerpo { padding: 4px 16px 18px 16px; display: grid; gap: 12px; }
+    .reporte-desc { white-space: pre-wrap; overflow-wrap: anywhere; background: #fafafa; border-radius: 8px; padding: 10px 12px; }
+    .datos { list-style: none; display: grid; gap: 6px; }
+    .datos li { display: flex; gap: 8px; }
+    .datos li > span { min-width: 90px; color: var(--text-muted); font-size: .9rem; }
+    .cambiar-estado { display: grid; gap: 4px; font-weight: 600; max-width: 260px; }
+    .vacio { text-align: center; padding: 24px 8px; color: var(--text-muted); }
+
+    /* ---- Usuarios: tarjetas desplegables ---- */
+    .usuario { border: 1px solid var(--border); border-radius: var(--radius); margin-top: 10px; background: #fff; overflow: hidden; }
+    .usuario > summary { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
+    .usuario > summary::after { margin-left: 4px; }
+    .avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: #fff; font-weight: 800; }
+    .usuario-info { flex: 1; min-width: 0; display: grid; }
+    .usuario-info strong, .usuario-info small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .usuario-info small { color: var(--text-muted); }
+    .usuario-etiquetas { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .e-activo { background: #DCFCE7; color: #166534; } .e-inactivo { background: #FEE2E2; color: #991B1B; }
+    .usuario-cuerpo { padding: 4px 16px 18px; display: grid; gap: 14px; border-top: 1px solid var(--border); }
+    .usuario-cuerpo > .datos { margin-top: 12px; }
+    .campo { display: grid; gap: 4px; font-weight: 600; max-width: 260px; }
+    .permisos { border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px 14px; display: grid; gap: 8px; }
+    .permisos[hidden] { display: none; }
+    .permisos legend { padding: 0 6px; font-weight: 700; }
+    .admin-card .permisos .permiso { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; }
+    .admin-card .permisos .permiso input { width: auto; margin-top: 5px; padding: 0; }
+    .permiso span { display: grid; } .permiso small { color: var(--text-muted); }
+    .acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    @media (max-width: 640px) {
+      .usuario-etiquetas { display: none; }
+      .reporte > summary { grid-template-columns: auto 1fr auto; }
+    }
   </style>
 </head>
 <body>
@@ -64,9 +116,8 @@
         <span class="logo-text">Unidos por Paseos (Admin)</span>
       </a>
       <div class="nav-actions">
-        <!-- BOTÓN DE CERRAR SESIÓN -->
-        <button id="btn-logout" class="btn btn-outline" style="color: #D32F2F; border-color: #D32F2F;">Cerrar Sesión</button>
-        <a href="index.html" class="btn btn-primary">Volver al sitio</a>
+        <!-- Nombre de la persona con menú: Mi perfil, volver al sitio, cerrar sesión -->
+        <div id="menu-usuario"></div>
       </div>
     </div>
   </header>
@@ -82,6 +133,8 @@
       <button class="btn btn-outline" data-ver="pagos">Pagos de bazar</button>
       <button class="btn btn-outline" data-ver="usuarios">Usuarios</button>
     </nav>
+
+    <p id="sin-permisos" class="admin-card" hidden>Tu cuenta todavía no tiene permisos asignados. Pídele al super administrador que te los active.</p>
 
     <section data-seccion="actividades" hidden>
     <!-- Formulario Crear/Editar -->
@@ -180,7 +233,7 @@
 
     </section>
 
-    <section data-seccion="reportes">
+    <section data-seccion="reportes" hidden>
       <div class="contadores">
         <button class="contador" data-estado=""><strong id="n-todos">–</strong>Todos</button>
         <button class="contador" data-estado="Abierto"><strong id="n-abierto">–</strong>Abiertos</button>
@@ -194,10 +247,7 @@
           <input type="search" id="filtro-texto" placeholder="Buscar por asunto, descripción o teléfono" />
           <select id="filtro-categoria"><option value="">Todas las categorías</option></select>
         </div>
-        <table class="table-events tabla-reportes">
-          <thead><tr><th>Folio</th><th>Fecha</th><th>Categoría</th><th>Reporte</th><th>Teléfono</th><th>Estado</th></tr></thead>
-          <tbody id="tickets-table-body"></tbody>
-        </table>
+        <div id="lista-reportes"></div>
       </div>
     </section>
 
@@ -213,7 +263,7 @@
 
     <section data-seccion="usuarios" hidden>
     <!-- Sección de Usuarios -->
-    <div class="admin-card" style="margin-top: 30px;">
+    <div class="admin-card" id="card-crear-usuario" style="margin-top: 30px;">
       <h2>Crear Nuevo Usuario</h2>
       <form id="user-form">
         <div class="form-grid">
@@ -227,7 +277,7 @@
             <select id="user-role" required style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px;">
               <option value="colono">Colono</option>
               <option value="expositor">Expositor</option>
-              <option value="staff_admin">Staff Admin</option>
+              <option value="staff_admin" id="opcion-staff">Staff Admin</option>
               <option value="super_admin" id="opcion-super">Super Admin</option>
             </select>
           </div>
@@ -237,19 +287,10 @@
       <p id="mensaje-usuario" style="font-weight: bold; margin-top: 15px;"></p>
     </div>
 
-    <!-- Tabla de Usuarios Registrados -->
-    <div class="admin-card" style="margin-top: 30px;">
-      <h2>Usuarios Registrados</h2>
-      <div style="overflow-x: auto;">
-        <table class="table-events">
-          <thead>
-            <tr>
-              <th>Nombre</th><th>Correo</th><th>Teléfono</th><th>Rol</th><th>Estado</th><th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody id="users-table-body"></tbody>
-        </table>
-      </div>
+    <!-- Usuarios registrados: una tarjeta desplegable por persona -->
+    <div class="admin-card" id="card-lista-usuarios" style="margin-top: 30px;">
+      <h2 style="margin-bottom: 15px;">Usuarios registrados</h2>
+      <div id="lista-usuarios"></div>
     </div>
     </section>
   </main>

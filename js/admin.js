@@ -1,60 +1,58 @@
-document.addEventListener('DOMContentLoaded', () => {
-  const API = 'https://api.unidosxpaseos.com.mx/api';
+import { montarMenuUsuario, llamar as api, cerrarSesion, usuarioActual } from './perfil.js';
+
+document.addEventListener('DOMContentLoaded', async () => {
   const $ = id => document.getElementById(id);
 
   // Evita que el texto escrito por un vecino se ejecute como HTML
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-
-  let usuario = {};
-  try { usuario = JSON.parse(localStorage.getItem('paseos_user')) || {}; } catch { /* sesión dañada */ }
-
-  function salir() {
-    localStorage.removeItem('paseos_token');
-    localStorage.removeItem('paseos_user');
-    window.location.href = 'index.html';
-  }
-  $('btn-logout').addEventListener('click', salir);
-
-  // Todas las peticiones del panel pasan por aquí y llevan el token
-  async function api(ruta, metodo = 'GET', datos) {
-    const res = await fetch(API + ruta, {
-      method: metodo,
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer ' + localStorage.getItem('paseos_token')
-      },
-      body: datos ? JSON.stringify(datos) : undefined
-    });
-    if (res.status === 401) {
-      alert('Tu sesión terminó. Inicia sesión de nuevo.');
-      salir();
-    }
-    const cuerpo = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(cuerpo.error || 'Error del servidor');
-    return cuerpo;
-  }
-
+  const fecha = v => v ? new Date(v).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+  const mensaje = texto => `<p class="vacio">${esc(texto)}</p>`;
   const filaMensaje = (columnas, texto) =>
     `<tr><td colspan="${columnas}" style="text-align:center;">${esc(texto)}</td></tr>`;
 
-  // ========== PESTAÑAS ==========
-  function ver(nombre) {
-    document.querySelectorAll('[data-seccion]').forEach(s => s.hidden = s.dataset.seccion !== nombre);
-    document.querySelectorAll('[data-ver]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ver === nombre));
+  let usuario = usuarioActual();
+  montarMenuUsuario($('menu-usuario'), {
+    enlaces: [{ texto: 'Volver al sitio', href: 'index.html' }],
+    alActualizar: u => { usuario = { ...usuario, ...u }; }
+  });
+
+  // Datos y permisos actuales de la cuenta (vienen de la base, no del navegador)
+  let permisos = [];
+  try {
+    const yo = await api('/auth/me');
+    usuario = { ...usuario, ...yo };
+    permisos = yo.permisos;
+    localStorage.setItem('paseos_user', JSON.stringify({ id: yo.id, name: yo.name, last_name: yo.last_name, role: yo.role }));
+  } catch (error) {
+    alert(error.message);
+    return;
   }
-  document.querySelectorAll('[data-ver]').forEach(b => b.addEventListener('click', () => ver(b.dataset.ver)));
-  ver('reportes');
+  if (usuario.role === 'expositor') { window.location.href = 'expositor.html'; return; }
+  if (!['super_admin', 'staff_admin'].includes(usuario.role)) { window.location.href = 'index.html'; return; }
+
+  const esSuper = usuario.role === 'super_admin';
+  const tiene = (...claves) => claves.some(c => permisos.includes(c));
 
   // ========== REPORTES ==========
   let tickets = [];
   let estadoActivo = '';
   const ESTADOS = ['Abierto', 'En Proceso', 'Resuelto', 'Cancelado'];
+  const GRUPOS = {
+    'Abierto': { titulo: 'Abiertos', clase: 'e-abierto' },
+    'En Proceso': { titulo: 'En proceso', clase: 'e-proceso' },
+    'Resuelto': { titulo: 'Resueltos', clase: 'e-resuelto' },
+    'Cancelado': { titulo: 'Cancelados', clase: 'e-cancelado' },
+    'Sin estado': { titulo: 'Sin estado', clase: 'e-sin' }
+  };
+  const gruposAbiertos = new Set(['Abierto', 'En Proceso']);
+  const reportesAbiertos = new Set();
+  const estadoDe = t => ESTADOS.includes(t.status) ? t.status : 'Sin estado';
 
   async function cargarTickets() {
     try {
       tickets = await api('/tickets');
     } catch (e) {
-      $('tickets-table-body').innerHTML = filaMensaje(6, e.message);
+      $('lista-reportes').innerHTML = mensaje(e.message);
       return;
     }
     const actual = $('filtro-categoria').value;
@@ -70,7 +68,32 @@ document.addEventListener('DOMContentLoaded', () => {
     let n = String(telefono).replace(/\D/g, '');
     if (n.length === 10) n = '52' + n;
     if (n.length < 11) return esc(telefono);
-    return `<a href="https://wa.me/${n}" target="_blank" rel="noopener" style="color:#128C7E; font-weight:600;">${esc(telefono)}</a>`;
+    return `<a href="https://wa.me/${n}" target="_blank" rel="noopener" style="color:#128C7E; font-weight:600;">${esc(telefono)} · WhatsApp</a>`;
+  }
+
+  function tarjetaReporte(t) {
+    const estado = estadoDe(t);
+    const opciones = (estado === 'Sin estado' ? '<option value="" selected disabled>Sin estado</option>' : '') +
+      ESTADOS.map(e => `<option ${t.status === e ? 'selected' : ''}>${e}</option>`).join('');
+    return `
+      <details class="reporte" data-id="${esc(t.id)}" ${reportesAbiertos.has(String(t.id)) ? 'open' : ''}>
+        <summary>
+          <span class="folio">#${esc(t.id)}</span>
+          <span class="reporte-titulo">${esc(t.title)}</span>
+          <span class="reporte-meta"><span class="etiqueta">${esc(t.category || 'General')}</span>${esc(fecha(t.created_at))}</span>
+        </summary>
+        <div class="reporte-cuerpo">
+          <p class="reporte-desc">${esc(t.description) || 'Sin descripción'}</p>
+          <ul class="datos">
+            <li><span>Teléfono</span><b>${enlaceWhatsApp(t.telefono)}</b></li>
+            <li><span>Recibido</span>${esc(fecha(t.created_at))}</li>
+            ${t.resolved_at ? `<li><span>Resuelto</span>${esc(fecha(t.resolved_at))}</li>` : ''}
+          </ul>
+          <label class="cambiar-estado">Estado del reporte
+            <select class="status-select" data-id="${esc(t.id)}">${opciones}</select>
+          </label>
+        </div>
+      </details>`;
   }
 
   function pintarTickets() {
@@ -85,24 +108,34 @@ document.addEventListener('DOMContentLoaded', () => {
     const texto = $('filtro-texto').value.trim().toLowerCase();
     const categoria = $('filtro-categoria').value;
     const visibles = tickets.filter(t =>
-      (!estadoActivo || t.status === estadoActivo) &&
+      (!estadoActivo || estadoDe(t) === estadoActivo) &&
       (!categoria || (t.category || 'General') === categoria) &&
       (!texto || `${t.title} ${t.description} ${t.telefono || ''}`.toLowerCase().includes(texto)));
 
-    $('tickets-table-body').innerHTML = visibles.length ? visibles.map(t => `
-      <tr>
-        <td data-t="Folio">${esc(t.id)}</td>
-        <td data-t="Fecha">${esc(new Date(t.created_at).toLocaleDateString('es-MX'))}</td>
-        <td data-t="Categoría">${esc(t.category || 'General')}</td>
-        <td><strong>${esc(t.title)}</strong><br>${esc(t.description)}</td>
-        <td data-t="Teléfono">${enlaceWhatsApp(t.telefono)}</td>
-        <td data-t="Estado">
-          <select class="status-select" data-id="${esc(t.id)}">
-            ${ESTADOS.map(e => `<option ${t.status === e ? 'selected' : ''}>${e}</option>`).join('')}
-          </select>
-        </td>
-      </tr>`).join('') : filaMensaje(6, 'No hay reportes con esos filtros.');
+    // Con un filtro activo se abren las secciones para ver los resultados
+    const filtrando = Boolean(texto || categoria || estadoActivo);
+    const html = Object.keys(GRUPOS).map(estado => {
+      const items = visibles.filter(t => estadoDe(t) === estado);
+      if (!items.length) return '';
+      const g = GRUPOS[estado];
+      return `
+        <details class="grupo" data-grupo="${esc(estado)}" ${filtrando || gruposAbiertos.has(estado) ? 'open' : ''}>
+          <summary><span class="punto ${g.clase}"></span>${g.titulo}<span class="grupo-n">${items.length}</span></summary>
+          ${items.map(tarjetaReporte).join('')}
+        </details>`;
+    }).join('');
+    $('lista-reportes').innerHTML = html || mensaje(tickets.length ? 'No hay reportes con esos filtros.' : 'Todavía no hay reportes.');
   }
+
+  // Se recuerda qué secciones y reportes dejó abiertos la persona
+  $('lista-reportes').addEventListener('click', e => {
+    const resumen = e.target.closest('summary');
+    if (!resumen) return;
+    const d = resumen.parentElement;
+    const abrira = !d.open;
+    if (d.matches('.grupo')) abrira ? gruposAbiertos.add(d.dataset.grupo) : gruposAbiertos.delete(d.dataset.grupo);
+    if (d.matches('.reporte')) abrira ? reportesAbiertos.add(d.dataset.id) : reportesAbiertos.delete(d.dataset.id);
+  });
 
   document.querySelectorAll('.contador').forEach(b => b.addEventListener('click', () => {
     estadoActivo = b.dataset.estado;
@@ -110,10 +143,12 @@ document.addEventListener('DOMContentLoaded', () => {
   }));
   $('filtro-texto').addEventListener('input', pintarTickets);
   $('filtro-categoria').addEventListener('change', pintarTickets);
-  $('tickets-table-body').addEventListener('change', async e => {
+  $('lista-reportes').addEventListener('change', async e => {
     if (!e.target.matches('.status-select')) return;
     try {
       await api(`/tickets/${encodeURIComponent(e.target.dataset.id)}`, 'PUT', { estado: e.target.value });
+      reportesAbiertos.add(String(e.target.dataset.id));
+      gruposAbiertos.add(e.target.value); // para ver a dónde se movió
     } catch (error) {
       alert(error.message);
     }
@@ -217,59 +252,122 @@ document.addEventListener('DOMContentLoaded', () => {
         <td>${esc(p.mp_payment_id || '—')}</td>
       </tr>`).join('') : filaMensaje(6, 'Todavía no hay pagos.');
   }
-  document.querySelector('[data-ver="pagos"]').addEventListener('click', cargarPagos);
 
   // ========== USUARIOS ==========
-  // El staff agrega usuarios; solo el super_admin suspende o elimina
-  const esSuper = usuario.role === 'super_admin';
+  const ROLES = { super_admin: 'Super admin', staff_admin: 'Staff', expositor: 'Expositor', colono: 'Colono' };
   const ETIQUETAS = { active: 'Activo', inactive: 'Inactivo', suspended: 'Suspendido', pending: 'Pendiente' };
+  const usuariosAbiertos = new Set();
+  let catalogo = [];
 
-  async function cargarUsuarios() {
-    let usuarios;
-    try {
-      usuarios = await api('/auth/users');
-    } catch (e) {
-      $('users-table-body').innerHTML = filaMensaje(6, e.message);
-      return;
-    }
-    $('users-table-body').innerHTML = usuarios.map(u => `
-      <tr>
-        <td>${esc(u.first_name)} ${esc(u.last_name)}</td>
-        <td>${esc(u.email)}</td>
-        <td>${esc(u.phone || 'N/A')}</td>
-        <td>${esc(u.role)}</td>
-        <td style="color:${u.status === 'active' ? 'green' : '#D32F2F'}; font-weight:bold;">${esc(ETIQUETAS[u.status] || u.status)}</td>
-        <td>${String(u.id) === String(usuario.id) ? 'Tu cuenta' : !esSuper ? '—' : `
-          <button class="action-btn ${u.status === 'active' ? 'btn-delete' : 'btn-edit'}"
-            data-id="${esc(u.id)}" data-nuevo="${u.status === 'active' ? 'suspended' : 'active'}">
-            ${u.status === 'active' ? 'Suspender' : 'Activar'}
-          </button>
-          <button class="action-btn btn-delete" data-eliminar="${esc(u.id)}" data-correo="${esc(u.email)}">Eliminar</button>`}</td>
-      </tr>`).join('');
+  function controlesUsuario(u) {
+    const esStaff = u.role === 'staff_admin';
+    const marcados = esStaff ? u.permisos : catalogo.map(p => p.clave);
+    return `
+      <div class="campo-rol">
+        <label class="campo">Rol
+          <select data-rol>
+            ${Object.entries(ROLES).map(([v, n]) => `<option value="${v}" ${u.role === v ? 'selected' : ''}>${n}</option>`).join('')}
+          </select>
+        </label>
+      </div>
+      <fieldset class="permisos" data-permisos ${esStaff ? '' : 'hidden'}>
+        <legend>Permisos de esta persona del staff</legend>
+        ${catalogo.map(p => `
+          <label class="permiso">
+            <input type="checkbox" value="${esc(p.clave)}" ${marcados.includes(p.clave) ? 'checked' : ''}>
+            <span><strong>${esc(p.nombre)}</strong><small>${esc(p.descripcion)}</small></span>
+          </label>`).join('')}
+      </fieldset>
+      <div class="acciones">
+        <button class="btn btn-primary" data-guardar="${esc(u.id)}" data-rol-actual="${esc(u.role)}">Guardar cambios</button>
+        <button class="action-btn ${u.status === 'active' ? 'btn-delete' : 'btn-edit'}"
+          data-id="${esc(u.id)}" data-nuevo="${u.status === 'active' ? 'suspended' : 'active'}">
+          ${u.status === 'active' ? 'Suspender' : 'Activar'}
+        </button>
+        <button class="action-btn btn-delete" data-eliminar="${esc(u.id)}" data-correo="${esc(u.email)}">Eliminar</button>
+      </div>`;
   }
 
-  $('users-table-body').addEventListener('click', async e => {
-    const { id, nuevo, eliminar, correo } = e.target.dataset;
-    if (eliminar && confirm(`¿Eliminar definitivamente la cuenta ${correo}?`)) {
-      try {
+  function tarjetaUsuario(u) {
+    const yo = String(u.id) === String(usuario.id);
+    const nombre = `${u.first_name} ${u.last_name || ''}`.trim();
+    return `
+      <details class="usuario" data-id="${esc(u.id)}" ${usuariosAbiertos.has(String(u.id)) ? 'open' : ''}>
+        <summary>
+          <span class="avatar">${esc((u.first_name || '?').trim().charAt(0).toUpperCase())}</span>
+          <span class="usuario-info"><strong>${esc(nombre)}${yo ? ' (tú)' : ''}</strong><small>${esc(u.email)}</small></span>
+          <span class="usuario-etiquetas">
+            <span class="etiqueta">${esc(ROLES[u.role] || u.role)}</span>
+            <span class="etiqueta ${u.status === 'active' ? 'e-activo' : 'e-inactivo'}">${esc(ETIQUETAS[u.status] || u.status || 'Sin estado')}</span>
+          </span>
+        </summary>
+        <div class="usuario-cuerpo">
+          <ul class="datos">
+            <li><span>Teléfono</span>${esc(u.phone || 'N/A')}</li>
+            <li><span>Rol</span>${esc(ROLES[u.role] || u.role)}</li>
+            <li><span>Estado</span>${esc(ETIQUETAS[u.status] || u.status || 'Sin estado')}</li>
+            <li><span>Registro</span>${esc(fecha(u.created_at))}</li>
+            ${u.role === 'staff_admin' && !esSuper ? `<li><span>Permisos</span>${esc(u.permisos.length) } de ${esc(catalogo.length || 5)}</li>` : ''}
+            ${u.role === 'super_admin' ? '<li><span>Permisos</span>Acceso total</li>' : ''}
+          </ul>
+          ${esSuper && !yo ? controlesUsuario(u) : ''}
+        </div>
+      </details>`;
+  }
+
+  async function cargarUsuarios() {
+    if (!tiene('users_view')) return;
+    let usuarios;
+    try {
+      if (esSuper && !catalogo.length) catalogo = await api('/auth/permisos');
+      usuarios = await api('/auth/users');
+    } catch (e) {
+      $('lista-usuarios').innerHTML = mensaje(e.message);
+      return;
+    }
+    $('lista-usuarios').innerHTML = usuarios.map(tarjetaUsuario).join('') || mensaje('No hay usuarios.');
+  }
+
+  $('lista-usuarios').addEventListener('click', async e => {
+    const resumen = e.target.closest('summary');
+    if (resumen) {
+      const d = resumen.parentElement;
+      d.open ? usuariosAbiertos.delete(d.dataset.id) : usuariosAbiertos.add(d.dataset.id);
+      return;
+    }
+    const { id, nuevo, eliminar, correo, guardar, rolActual } = e.target.dataset;
+    try {
+      if (guardar) {
+        const tarjeta = e.target.closest('.usuario');
+        const rol = tarjeta.querySelector('[data-rol]').value;
+        if (rol !== rolActual) await api(`/auth/users/${encodeURIComponent(guardar)}`, 'PUT', { role: rol });
+        if (rol === 'staff_admin') {
+          const marcados = [...tarjeta.querySelectorAll('[data-permisos] input:checked')].map(i => i.value);
+          await api(`/auth/users/${encodeURIComponent(guardar)}/permisos`, 'PUT', { permisos: marcados });
+        }
+        await cargarUsuarios();
+        alert('Cambios guardados');
+      } else if (eliminar && confirm(`¿Eliminar definitivamente la cuenta ${correo}?`)) {
         await api(`/auth/users/${encodeURIComponent(eliminar)}`, 'DELETE');
         await cargarUsuarios();
-      } catch (error) {
-        alert(error.message);
+      } else if (id) {
+        await api(`/auth/users/${encodeURIComponent(id)}`, 'PUT', { status: nuevo });
+        await cargarUsuarios();
       }
-    }
-    if (!id) return;
-    try {
-      await api(`/auth/users/${encodeURIComponent(id)}`, 'PUT', { status: nuevo });
-      await cargarUsuarios();
     } catch (error) {
       alert(error.message);
     }
   });
 
+  // Los permisos solo aplican al rol Staff
+  $('lista-usuarios').addEventListener('change', e => {
+    if (!e.target.matches('[data-rol]')) return;
+    e.target.closest('.usuario').querySelector('[data-permisos]').hidden = e.target.value !== 'staff_admin';
+  });
+
   $('user-form').addEventListener('submit', async e => {
     e.preventDefault();
-    const mensaje = $('mensaje-usuario');
+    const aviso = $('mensaje-usuario');
     try {
       await api('/auth/register', 'POST', {
         first_name: $('user-first-name').value,
@@ -279,19 +377,43 @@ document.addEventListener('DOMContentLoaded', () => {
         password: $('user-password').value,
         role: $('user-role').value
       });
-      mensaje.textContent = '✅ Usuario creado con éxito';
-      mensaje.style.color = 'green';
+      aviso.textContent = '✅ Usuario creado con éxito';
+      aviso.style.color = 'green';
       $('user-form').reset();
       await cargarUsuarios();
     } catch (error) {
-      mensaje.textContent = error.message;
-      mensaje.style.color = '#D32F2F';
+      aviso.textContent = error.message;
+      aviso.style.color = '#D32F2F';
     }
   });
 
-  // ========== INICIO ==========
-  cargarTickets();
-  cargarEventos();
-  if (!esSuper) $('opcion-super').remove();
-  cargarUsuarios();
+  // ========== PESTAÑAS (solo las que la cuenta puede usar) ==========
+  const PESTANAS = {
+    reportes: { permisos: ['tickets'], cargar: cargarTickets },
+    actividades: { permisos: ['events'], cargar: cargarEventos },
+    pagos: { permisos: ['payments'], cargar: cargarPagos },
+    usuarios: { permisos: ['users_view', 'users_create'], cargar: cargarUsuarios }
+  };
+  const disponibles = Object.keys(PESTANAS).filter(n => tiene(...PESTANAS[n].permisos));
+
+  function ver(nombre) {
+    document.querySelectorAll('[data-seccion]').forEach(s => s.hidden = s.dataset.seccion !== nombre);
+    document.querySelectorAll('[data-ver]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ver === nombre));
+    PESTANAS[nombre].cargar();
+  }
+  document.querySelectorAll('[data-ver]').forEach(b => {
+    b.hidden = !disponibles.includes(b.dataset.ver);
+    b.addEventListener('click', () => ver(b.dataset.ver));
+  });
+
+  // Quien no es super admin solo registra colonos y expositores
+  if (!esSuper) { $('opcion-staff').remove(); $('opcion-super').remove(); }
+  $('card-crear-usuario').hidden = !tiene('users_create');
+  $('card-lista-usuarios').hidden = !tiene('users_view');
+
+  if (disponibles.length) {
+    ver(disponibles[0]);
+  } else {
+    $('sin-permisos').hidden = false;
+  }
 });

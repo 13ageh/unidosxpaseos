@@ -1,3 +1,5 @@
+import { montarMenuUsuario } from './perfil.js';
+
 const API = 'https://api.unidosxpaseos.com.mx/api';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -79,7 +81,10 @@ $('bazares').addEventListener('click', async e => {
   }
 });
 
-$('btn-logout').addEventListener('click', salir);
+montarMenuUsuario($('menu-usuario'), {
+  enlaces: [{ texto: 'Volver al sitio', href: 'index.html' }],
+  alActualizar: u => { $('nombre').textContent = u.name; }
+});
 
 if (!localStorage.getItem('paseos_token') || usuario.role !== 'expositor') {
   window.location.href = 'index.html';

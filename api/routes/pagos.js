@@ -145,7 +145,7 @@ router.post('/pagar', permitir('expositor'), async (req, res) => {
 });
 
 // Administración: quién ha pagado
-router.get('/', permitir('staff_admin', 'super_admin'), async (req, res) => {
+router.get('/', permitir.permiso('payments'), async (req, res) => {
     try {
         const consulta = 'SELECT * FROM bazar_payments ORDER BY created_at DESC';
         let [pagos] = await pool.query(consulta);

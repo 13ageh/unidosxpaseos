@@ -5,6 +5,7 @@ const crypto = require('crypto');
 const pool = require('../config/db');
 
 const permitir = require('../middleware/auth');
+const { CATALOGO, CLAVES, efectivos } = require('../config/permisos');
 const router = express.Router();
 
 // ==========================================
@@ -85,7 +86,7 @@ router.post('/login', async (req, res) => {
 // ==========================================
 // RUTA POST: Crear un nuevo usuario (AGREGADO)
 // ==========================================
-router.post('/register', permitir('staff_admin', 'super_admin'), async (req, res) => {
+router.post('/register', permitir.permiso('users_create'), async (req, res) => {
     const { first_name, last_name, email, password, role, phone } = req.body;
 
     if (!first_name || !email || !password) {
@@ -95,8 +96,8 @@ router.post('/register', permitir('staff_admin', 'super_admin'), async (req, res
     if (role && !['colono', 'expositor', 'staff_admin', 'super_admin'].includes(role)) {
         return res.status(400).json({ error: 'Rol no válido' });
     }
-    if (role === 'super_admin' && req.user.role !== 'super_admin') {
-        return res.status(403).json({ error: 'Solo un super admin puede crear otro super admin' });
+    if (role && !['colono', 'expositor'].includes(role) && req.user.role !== 'super_admin') {
+        return res.status(403).json({ error: 'Solo un super admin puede crear cuentas de staff o super admin' });
     }
     if (String(password).length < 8) {
         return res.status(400).json({ error: 'La contraseña debe tener al menos 8 caracteres' });
@@ -133,12 +134,20 @@ router.post('/register', permitir('staff_admin', 'super_admin'), async (req, res
 // ==========================================
 // RUTA GET: Obtener todos los usuarios (AGREGADO)
 // ==========================================
-router.get('/users', permitir('staff_admin', 'super_admin'), async (req, res) => {
+router.get('/users', permitir.permiso('users_view'), async (req, res) => {
     try {
-        const [users] = await pool.query(
-            'SELECT id, first_name, last_name, email, phone, role, status, created_at FROM users ORDER BY created_at DESC'
-        );
-        res.json(users);
+        let filas;
+        try {
+            [filas] = await pool.query(
+                'SELECT id, first_name, last_name, email, phone, role, status, permissions, created_at FROM users ORDER BY created_at DESC'
+            );
+        } catch (error) {
+            if (error.code !== 'ER_BAD_FIELD_ERROR') throw error;
+            [filas] = await pool.query(
+                'SELECT id, first_name, last_name, email, phone, role, status, created_at FROM users ORDER BY created_at DESC'
+            );
+        }
+        res.json(filas.map(({ permissions, ...u }) => ({ ...u, permisos: efectivos(u.role, permissions) })));
     } catch (error) {
         console.error('Error al obtener usuarios:', error);
         res.status(500).json({ error: 'Error al obtener la lista de usuarios' });
@@ -203,6 +212,107 @@ router.delete('/users/:id', permitir('super_admin'), async (req, res) => {
             return res.status(409).json({ error: 'El usuario tiene registros asociados. Suspéndelo en su lugar.' });
         }
         console.error('Error al eliminar usuario:', error);
+        res.status(500).json({ error: 'Error interno del servidor' });
+    }
+});
+
+// ==========================================
+// PERFIL: cada persona ve y edita sus propios datos
+// ==========================================
+async function datosDePerfil(id) {
+    const [filas] = await pool.query(
+        'SELECT id, first_name, last_name, email, phone, role FROM users WHERE id = ?', [id]);
+    const u = filas[0];
+    return { id: u.id, name: u.first_name, first_name: u.first_name, last_name: u.last_name, email: u.email, phone: u.phone, role: u.role };
+}
+
+router.get('/me', permitir(), async (req, res) => {
+    try {
+        res.json({ ...(await datosDePerfil(req.user.id)), permisos: req.user.permisos });
+    } catch (error) {
+        console.error('Error al obtener perfil:', error);
+        res.status(500).json({ error: 'Error interno del servidor' });
+    }
+});
+
+router.put('/me', permitir(), async (req, res) => {
+    const limpiar = v => String(v ?? '').trim();
+    const nombre = limpiar(req.body?.first_name);
+    const apellidos = limpiar(req.body?.last_name);
+    const telefono = limpiar(req.body?.phone);
+
+    if (!nombre || nombre.length > 100 || apellidos.length > 100) {
+        return res.status(400).json({ error: 'Escribe tu nombre (máximo 100 caracteres)' });
+    }
+    if (telefono && !/^[0-9+()\-\s]{7,20}$/.test(telefono)) {
+        return res.status(400).json({ error: 'El teléfono no es válido' });
+    }
+    try {
+        await pool.query('UPDATE users SET first_name = ?, last_name = ?, phone = ? WHERE id = ?',
+            [nombre, apellidos, telefono || null, req.user.id]);
+        res.json({ ...(await datosDePerfil(req.user.id)), permisos: req.user.permisos });
+    } catch (error) {
+        console.error('Error al actualizar perfil:', error);
+        res.status(500).json({ error: 'Error interno del servidor' });
+    }
+});
+
+router.put('/me/password', permitir(), async (req, res) => {
+    const actual = String(req.body?.current_password ?? '');
+    const nueva = String(req.body?.new_password ?? '');
+
+    if (nueva.length < 8 || nueva.length > 72) {
+        return res.status(400).json({ error: 'La nueva contraseña debe tener entre 8 y 72 caracteres' });
+    }
+    if (nueva === actual) {
+        return res.status(400).json({ error: 'La nueva contraseña debe ser distinta a la actual' });
+    }
+    try {
+        const [filas] = await pool.query(
+            'SELECT password_hash, failed_login_attempts, locked_until FROM users WHERE id = ?', [req.user.id]);
+        const u = filas[0];
+
+        if (u.locked_until && new Date(u.locked_until) > new Date()) {
+            return res.status(429).json({ error: 'Demasiados intentos. Espera 15 minutos e inténtalo de nuevo.' });
+        }
+        if (!(await bcrypt.compare(actual, u.password_hash))) {
+            const intentos = (u.failed_login_attempts || 0) + 1;
+            await pool.query('UPDATE users SET failed_login_attempts = ?, locked_until = ? WHERE id = ?',
+                [intentos, intentos >= 5 ? new Date(Date.now() + 15 * 60000) : null, req.user.id]);
+            return res.status(401).json({ error: 'La contraseña actual no es correcta' });
+        }
+        await pool.query('UPDATE users SET password_hash = ?, failed_login_attempts = 0, locked_until = NULL WHERE id = ?',
+            [await bcrypt.hash(nueva, 10), req.user.id]);
+        res.json({ message: 'Contraseña actualizada' });
+    } catch (error) {
+        console.error('Error al cambiar contraseña:', error);
+        res.status(500).json({ error: 'Error interno del servidor' });
+    }
+});
+
+// ==========================================
+// PERMISOS DEL STAFF (solo super_admin)
+// ==========================================
+router.get('/permisos', permitir('super_admin'), (req, res) => res.json(CATALOGO));
+
+router.put('/users/:id/permisos', permitir('super_admin'), async (req, res) => {
+    const lista = req.body?.permisos;
+    if (!Array.isArray(lista) || lista.some(c => !CLAVES.includes(c))) {
+        return res.status(400).json({ error: 'Lista de permisos no válida' });
+    }
+    try {
+        const [filas] = await pool.query('SELECT role FROM users WHERE id = ?', [req.params.id]);
+        if (!filas[0]) return res.status(404).json({ error: 'Usuario no encontrado' });
+        if (filas[0].role !== 'staff_admin') {
+            return res.status(400).json({ error: 'Solo se asignan permisos a cuentas de staff' });
+        }
+        await pool.query('UPDATE users SET permissions = ? WHERE id = ?', [[...new Set(lista)].join(','), req.params.id]);
+        res.json({ message: 'Permisos actualizados' });
+    } catch (error) {
+        if (error.code === 'ER_BAD_FIELD_ERROR') {
+            return res.status(500).json({ error: 'Falta ejecutar la migración de permisos en la base de datos' });
+        }
+        console.error('Error al guardar permisos:', error);
         res.status(500).json({ error: 'Error interno del servidor' });
     }
 });

@@ -2,7 +2,7 @@ const express = require('express');
 const pool = require('../config/db');
 const permitir = require('../middleware/auth');
 const router = express.Router();
-const admin = permitir('staff_admin', 'super_admin');
+const admin = permitir.permiso('events');
 
 router.get('/', async (req, res) => {
     try {
