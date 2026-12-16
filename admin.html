@@ -101,6 +101,8 @@
     .admin-card .permisos .permiso { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; }
     .admin-card .permisos .permiso input { width: auto; margin-top: 5px; padding: 0; }
     .permiso span { display: grid; } .permiso small { color: var(--text-muted); }
+    .descripcion-rol { background: #FFF3E0; border-radius: 8px; padding: 10px 14px; margin-bottom: 10px; }
+    #permisos-nuevo-lista { display: grid; gap: 8px; }
     .acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     @media (max-width: 640px) {
       .usuario-etiquetas { display: none; }
@@ -280,6 +282,13 @@
               <option value="staff_admin" id="opcion-staff">Staff Admin</option>
               <option value="super_admin" id="opcion-super">Super Admin</option>
             </select>
+          </div>
+          <div class="full">
+            <p id="descripcion-rol" class="descripcion-rol"></p>
+            <fieldset class="permisos" id="permisos-nuevo" hidden>
+              <legend>Permisos de esta persona del staff</legend>
+              <div id="permisos-nuevo-lista"></div>
+            </fieldset>
           </div>
         </div>
         <button type="submit" class="btn btn-primary" style="margin-top: 15px;">Registrar Usuario</button>

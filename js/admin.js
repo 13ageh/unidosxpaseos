@@ -368,6 +368,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('user-form').addEventListener('submit', async e => {
     e.preventDefault();
     const aviso = $('mensaje-usuario');
+    const rol = $('user-role').value;
+    let permisosNuevo;
+    if (rol === 'staff_admin') {
+      permisosNuevo = [...document.querySelectorAll('#permisos-nuevo-lista input:checked')].map(i => i.value);
+      if (!permisosNuevo.length && !confirm('Esta persona no tendrá acceso a ninguna sección del panel. ¿Continuar?')) return;
+    }
     try {
       await api('/auth/register', 'POST', {
         first_name: $('user-first-name').value,
@@ -375,17 +381,33 @@ document.addEventListener('DOMContentLoaded', async () => {
         email: $('user-email').value,
         phone: $('user-phone').value,
         password: $('user-password').value,
-        role: $('user-role').value
+        role: rol,
+        permisos: permisosNuevo
       });
       aviso.textContent = '✅ Usuario creado con éxito';
       aviso.style.color = 'green';
       $('user-form').reset();
+      actualizarRolNuevo();
       await cargarUsuarios();
     } catch (error) {
       aviso.textContent = error.message;
       aviso.style.color = '#D32F2F';
     }
   });
+
+  // Al elegir el rol se explica qué puede hacer; si es Staff, se eligen sus permisos
+  const DESCRIPCION_ROL = {
+    colono: '<b>Colono:</b> envía reportes y consulta las actividades. No entra al panel.',
+    expositor: '<b>Expositor:</b> ve los bazares abiertos y paga su lugar en línea. No entra al panel.',
+    staff_admin: '<b>Staff:</b> entra al panel, pero solo a lo que marques en los permisos.',
+    super_admin: '<b>Super admin:</b> acceso total, incluidos usuarios y permisos.'
+  };
+  function actualizarRolNuevo() {
+    const rol = $('user-role').value;
+    $('descripcion-rol').innerHTML = DESCRIPCION_ROL[rol] || '';
+    $('permisos-nuevo').hidden = !(rol === 'staff_admin' && esSuper);
+  }
+  $('user-role').addEventListener('change', actualizarRolNuevo);
 
   // ========== PESTAÑAS (solo las que la cuenta puede usar) ==========
   const PESTANAS = {
@@ -408,6 +430,19 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Quien no es super admin solo registra colonos y expositores
   if (!esSuper) { $('opcion-staff').remove(); $('opcion-super').remove(); }
+  if (esSuper) {
+    try {
+      catalogo = await api('/auth/permisos');
+      $('permisos-nuevo-lista').innerHTML = catalogo.map(p => `
+        <label class="permiso">
+          <input type="checkbox" value="${esc(p.clave)}" checked>
+          <span><strong>${esc(p.nombre)}</strong><small>${esc(p.descripcion)}</small></span>
+        </label>`).join('');
+    } catch (error) {
+      $('permisos-nuevo-lista').textContent = error.message;
+    }
+  }
+  actualizarRolNuevo();
   $('card-crear-usuario').hidden = !tiene('users_create');
   $('card-lista-usuarios').hidden = !tiene('users_view');
 

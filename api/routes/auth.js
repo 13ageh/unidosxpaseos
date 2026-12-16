@@ -87,7 +87,7 @@ router.post('/login', async (req, res) => {
 // RUTA POST: Crear un nuevo usuario (AGREGADO)
 // ==========================================
 router.post('/register', permitir.permiso('users_create'), async (req, res) => {
-    const { first_name, last_name, email, password, role, phone } = req.body;
+    const { first_name, last_name, email, password, role, phone, permisos } = req.body;
 
     if (!first_name || !email || !password) {
         return res.status(400).json({ error: 'El nombre, correo y contraseña son obligatorios' });
@@ -101,6 +101,11 @@ router.post('/register', permitir.permiso('users_create'), async (req, res) => {
     }
     if (String(password).length < 8) {
         return res.status(400).json({ error: 'La contraseña debe tener al menos 8 caracteres' });
+    }
+    // Los permisos solo aplican a cuentas de staff; sin lista, el staff queda con todos (como hasta ahora)
+    const conPermisos = role === 'staff_admin' && permisos !== undefined;
+    if (conPermisos && (!Array.isArray(permisos) || permisos.some(c => !CLAVES.includes(c)))) {
+        return res.status(400).json({ error: 'Lista de permisos no válida' });
     }
 
     try {
@@ -117,15 +122,20 @@ router.post('/register', permitir.permiso('users_create'), async (req, res) => {
         const userPhone = phone || null;
         const lastNameValue = last_name || '';
 
-        const query = `
-            INSERT INTO users (id, first_name, last_name, email, password_hash, phone, role, status) 
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        `;
-        
-        await pool.query(query, [newId, first_name, lastNameValue, email, hashedPassword, userPhone, userRole, userStatus]);
+        const columnas = ['id', 'first_name', 'last_name', 'email', 'password_hash', 'phone', 'role', 'status'];
+        const valores = [newId, first_name, lastNameValue, email, hashedPassword, userPhone, userRole, userStatus];
+        if (conPermisos) {
+            columnas.push('permissions');
+            valores.push([...new Set(permisos)].join(','));
+        }
+        await pool.query(
+            `INSERT INTO users (${columnas.join(', ')}) VALUES (${columnas.map(() => '?').join(', ')})`, valores);
 
         res.status(201).json({ message: 'Usuario creado exitosamente' });
     } catch (error) {
+        if (error.code === 'ER_BAD_FIELD_ERROR') {
+            return res.status(500).json({ error: 'Falta ejecutar la migración de permisos en la base de datos' });
+        }
         console.error('Error al crear usuario:', error);
         res.status(500).json({ error: 'Error interno del servidor al crear el usuario' });
     }
