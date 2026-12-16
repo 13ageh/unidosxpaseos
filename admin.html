@@ -34,7 +34,7 @@
     [hidden] { display: none !important; }
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
     .tabs .btn[aria-pressed="true"] { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .contadores { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+    .contadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 20px; }
     .contador { background: #fff; border: 2px solid transparent; border-radius: var(--radius); padding: 16px; text-align: left; cursor: pointer; font-family: inherit; box-shadow: var(--shadow-sm); }
     .contador strong { display: block; font-size: 1.8rem; line-height: 1.2; }
     .contador[aria-pressed="true"] { border-color: var(--primary); }
@@ -185,7 +185,8 @@
         <button class="contador" data-estado=""><strong id="n-todos">–</strong>Todos</button>
         <button class="contador" data-estado="Abierto"><strong id="n-abierto">–</strong>Abiertos</button>
         <button class="contador" data-estado="En Proceso"><strong id="n-proceso">–</strong>En proceso</button>
-        <button class="contador" data-estado="Cerrado"><strong id="n-cerrado">–</strong>Cerrados</button>
+        <button class="contador" data-estado="Resuelto"><strong id="n-resuelto">–</strong>Resueltos</button>
+        <button class="contador" data-estado="Cancelado"><strong id="n-cancelado">–</strong>Cancelados</button>
       </div>
       <div class="admin-card">
         <h2 style="margin-bottom: 15px;">Reportes de vecinos</h2>

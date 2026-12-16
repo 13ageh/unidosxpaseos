@@ -34,11 +34,13 @@ router.post('/', async (req, res) => {
 router.put('/:id', admin, async (req, res) => {
     const { id } = req.params;
     const { estado } = req.body;
-    if (!['Abierto', 'En Proceso', 'Cerrado'].includes(estado)) {
+    if (!['Abierto', 'En Proceso', 'Resuelto', 'Cancelado'].includes(estado)) {
         return res.status(400).json({ error: 'Estado no válido' });
     }
     try {
-        await db.query('UPDATE requests SET status = ? WHERE id = ?', [estado, id]);
+        const [r] = await db.query(
+            'UPDATE requests SET status = ?, resolved_at = IF(? = \'Resuelto\', NOW(), NULL) WHERE id = ?', [estado, estado, id]);
+        if (r.affectedRows === 0) return res.status(404).json({ error: 'Reporte no encontrado' });
         res.json({ mensaje: 'Estado actualizado' });
     } catch (error) {
         res.status(500).json({ error: 'Error al actualizar' });

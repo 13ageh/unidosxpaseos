@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ========== REPORTES ==========
   let tickets = [];
   let estadoActivo = '';
-  const ESTADOS = ['Abierto', 'En Proceso', 'Cerrado'];
+  const ESTADOS = ['Abierto', 'En Proceso', 'Resuelto', 'Cancelado'];
 
   async function cargarTickets() {
     try {
@@ -78,7 +78,8 @@ document.addEventListener('DOMContentLoaded', () => {
     $('n-todos').textContent = tickets.length;
     $('n-abierto').textContent = contar('Abierto');
     $('n-proceso').textContent = contar('En Proceso');
-    $('n-cerrado').textContent = contar('Cerrado');
+    $('n-resuelto').textContent = contar('Resuelto');
+    $('n-cancelado').textContent = contar('Cancelado');
     document.querySelectorAll('.contador').forEach(b => b.setAttribute('aria-pressed', b.dataset.estado === estadoActivo));
 
     const texto = $('filtro-texto').value.trim().toLowerCase();
