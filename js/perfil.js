@@ -1,5 +1,4 @@
-// Menú con el nombre de la persona (esquina superior derecha) y ventana "Mi perfil".
-// Lo usan el panel de administración, la vista de expositores y la página principal.
+// Menú con el nombre de la persona y ventana "Mi perfil".
 const API = 'https://api.unidosxpaseos.com.mx/api';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -14,7 +13,6 @@ export function cerrarSesion() {
   window.location.href = 'index.html';
 }
 
-// Petición a la API con el token de la sesión
 export async function llamar(ruta, metodo = 'GET', datos) {
   const res = await fetch(API + ruta, {
     method: metodo,
@@ -25,7 +23,7 @@ export async function llamar(ruta, metodo = 'GET', datos) {
     body: datos ? JSON.stringify(datos) : undefined
   });
   if (res.status === 401 && ruta !== '/auth/me/password') {
-    alert('Tu sesión terminó. Inicia sesión de nuevo.');
+    if (window.mostrarToast) window.mostrarToast('Tu sesión terminó. Inicia sesión de nuevo.', 'error');
     cerrarSesion();
   }
   const cuerpo = await res.json().catch(() => ({}));
@@ -35,48 +33,160 @@ export async function llamar(ruta, metodo = 'GET', datos) {
 
 const ESTILOS = `
 .menu-usuario { position: relative; }
-.menu-usuario-btn { display: flex; align-items: center; gap: 8px; max-width: 220px; padding: 4px 14px 4px 4px;
-  background: var(--white, #fff); border: 1px solid var(--border, #e5e5e5); border-radius: 999px; cursor: pointer;
-  font: inherit; font-weight: 600; color: var(--dark, #1a110c); }
-.menu-usuario-btn:hover { border-color: var(--primary, #d35400); }
-.menu-usuario-avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--primary, #d35400); color: #fff; font-weight: 800; }
-.menu-usuario-nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: capitalize; }
-.menu-usuario-lista { position: absolute; right: 0; top: calc(100% + 8px); z-index: 1500; min-width: 210px; padding: 6px;
-  background: var(--white, #fff); border: 1px solid var(--border, #e5e5e5); border-radius: 12px; box-shadow: 0 10px 25px -5px rgba(0,0,0,.15); }
+.menu-usuario-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 230px;
+  padding: 4px 14px 4px 5px;
+  background: var(--white, #fff);
+  border: 1px solid var(--border, #e7e5e4);
+  border-radius: 999px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--dark, #1c1917);
+  box-shadow: var(--shadow-xs, 0 1px 2px rgba(0,0,0,.05));
+  transition: border-color .2s, background .2s, box-shadow .2s;
+}
+.menu-usuario-btn:hover {
+  border-color: var(--primary-border, #fed7aa);
+  background: var(--primary-soft, #fff7ed);
+  box-shadow: var(--shadow-sm, 0 2px 8px rgba(0,0,0,.06));
+}
+.menu-usuario-avatar {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--primary-soft, #fff7ed);
+  border: 1px solid var(--primary-border, #fed7aa);
+  color: var(--primary-text, #c2410c);
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+.menu-usuario-nombre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-transform: capitalize;
+}
+.menu-usuario-lista {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 1500;
+  min-width: 215px;
+  padding: 6px;
+  background: var(--white, #fff);
+  border: 1px solid var(--border, #e7e5e4);
+  border-radius: 14px;
+  box-shadow: var(--shadow-md, 0 12px 28px rgba(0,0,0,.12));
+}
 .menu-usuario-lista[hidden] { display: none; }
-.menu-usuario-lista a, .menu-usuario-lista button { display: block; width: 100%; padding: 10px 12px; border: 0; border-radius: 8px;
-  background: none; text-align: left; font: inherit; color: var(--text-main, #2d2d2d); cursor: pointer; }
-.menu-usuario-lista a:hover, .menu-usuario-lista button:hover { background: #FFF3E0; }
-.menu-usuario-lista [data-accion="salir"] { color: #D32F2F; }
+.menu-usuario-lista a,
+.menu-usuario-lista button {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  text-align: left;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-main, #292524);
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.menu-usuario-lista a:hover,
+.menu-usuario-lista button:hover {
+  background: var(--primary-soft, #fff7ed);
+  color: var(--primary-text, #c2410c);
+}
+.menu-usuario-lista [data-accion="salir"] { color: var(--danger-text, #b91c1c); }
+.menu-usuario-lista [data-accion="salir"]:hover {
+  background: var(--danger-bg, #fef2f2);
+  color: var(--danger-text, #b91c1c);
+}
 @media (max-width: 992px) {
   .nav-menu .menu-usuario { width: 100%; }
   .nav-menu .menu-usuario-btn { width: 100%; max-width: none; justify-content: center; }
   .nav-menu .menu-usuario-lista { position: static; margin-top: 8px; box-shadow: none; }
 }
-@media (max-width: 640px) { .menu-usuario-btn { max-width: 150px; } }
+@media (max-width: 640px) { .menu-usuario-btn { max-width: 155px; } }
 
-.perfil-dialogo { width: calc(100% - 32px); max-width: 460px; max-height: calc(100vh - 32px); padding: 0; border: 0;
-  border-radius: 20px; box-shadow: 0 25px 50px -12px rgba(0,0,0,.5); margin: auto; font-family: inherit; }
-.perfil-dialogo::backdrop { background: rgba(26,17,12,.65); backdrop-filter: blur(4px); }
-.perfil-cuerpo { padding: 24px; display: grid; gap: 28px; }
+.perfil-dialogo {
+  width: calc(100% - 32px);
+  max-width: 470px;
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  border: 1px solid var(--border, #e7e5e4);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg, 0 24px 48px rgba(0,0,0,.22));
+  margin: auto;
+  font-family: inherit;
+  background: var(--white, #fff);
+}
+.perfil-dialogo::backdrop {
+  background: rgba(28, 25, 23, 0.58);
+  backdrop-filter: blur(5px);
+}
+.perfil-cuerpo { padding: 26px; display: grid; gap: 26px; }
 .perfil-cab { display: flex; justify-content: space-between; align-items: center; }
-.perfil-cab h2 { font-size: 1.4rem; }
-.perfil-x { border: 0; background: none; font-size: 1.8rem; line-height: 1; cursor: pointer; color: var(--text-muted, #6b6b6b); }
+.perfil-cab h2 { font-size: 1.35rem; color: var(--dark, #1c1917); letter-spacing: -.02em; }
+.perfil-x {
+  border: 0;
+  background: none;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--text-light, #78716c);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.perfil-x:hover { background: var(--primary-soft, #fff7ed); color: var(--primary-text, #c2410c); }
 .perfil-form { display: grid; gap: 12px; }
-.perfil-form h3 { font-size: 1.05rem; }
-.perfil-form label { display: grid; gap: 4px; font-size: .9rem; font-weight: 600; }
-.perfil-form input { width: 100%; padding: 10px 12px; border: 1px solid var(--border, #e5e5e5); border-radius: 8px; font: inherit; font-weight: 400; background: #fff; }
-.perfil-form input:disabled { background: #f3f4f6; color: #6b6b6b; }
-.perfil-form small { color: var(--text-muted, #6b6b6b); }
+.perfil-form h3 { font-size: 1rem; color: var(--dark, #1c1917); }
+.perfil-form label { display: grid; gap: 5px; font-size: .88rem; font-weight: 700; color: var(--text-main, #292524); }
+.perfil-form input {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--border, #e7e5e4);
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 400;
+  background: var(--surface-muted, #faf9f7);
+  color: var(--text-main, #292524);
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.perfil-form input:focus {
+  outline: none;
+  border-color: var(--primary, #ea580c);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.14);
+}
+.perfil-form input:disabled { background: #f3f1ed; color: #78716c; }
+.perfil-form small { color: var(--text-light, #78716c); font-size: .8rem; font-weight: 400; }
 .perfil-form button[type="submit"] { justify-self: start; }
-.perfil-msg { min-height: 1.2em; font-weight: 600; font-size: .9rem; }
-.perfil-msg.ok { color: #15803d; } .perfil-msg.error { color: #D32F2F; }
+.perfil-msg { min-height: 1.2em; font-weight: 700; font-size: .88rem; }
+.perfil-msg.ok { color: var(--success-text, #047857); }
+.perfil-msg.error { color: var(--danger-text, #b91c1c); }
 `;
 
 const FORMULARIOS = `
 <div class="perfil-cuerpo">
-  <div class="perfil-cab"><h2 id="perfil-titulo">Mi perfil</h2><button type="button" class="perfil-x" aria-label="Cerrar">&times;</button></div>
+  <div class="perfil-cab">
+    <h2 id="perfil-titulo">Mi perfil</h2>
+    <button type="button" class="perfil-x" aria-label="Cerrar">&times;</button>
+  </div>
   <form class="perfil-form" data-form="datos">
     <h3>Mis datos</h3>
     <label>Nombre(s)<input name="first_name" required maxlength="100" autocomplete="given-name"></label>
@@ -123,7 +233,9 @@ function crearDialogo(alGuardar) {
     aviso(datos, 'Guardando…');
     try {
       const yo = await llamar('/auth/me', 'PUT', {
-        first_name: datos.first_name.value, last_name: datos.last_name.value, phone: datos.phone.value
+        first_name: datos.first_name.value,
+        last_name: datos.last_name.value,
+        phone: datos.phone.value
       });
       const guardado = { ...usuarioActual(), name: yo.name, last_name: yo.last_name };
       localStorage.setItem('paseos_user', JSON.stringify(guardado));
@@ -141,7 +253,10 @@ function crearDialogo(alGuardar) {
     }
     aviso(clave, 'Guardando…');
     try {
-      await llamar('/auth/me/password', 'PUT', { current_password: clave.actual.value, new_password: clave.nueva.value });
+      await llamar('/auth/me/password', 'PUT', {
+        current_password: clave.actual.value,
+        new_password: clave.nueva.value
+      });
       clave.reset();
       aviso(clave, '✅ Contraseña actualizada', 'ok');
     } catch (error) {
@@ -155,7 +270,9 @@ async function abrirPerfil(alGuardar) {
   dialogo = dialogo || crearDialogo(alGuardar);
   const datos = dialogo.querySelector('[data-form="datos"]');
   const clave = dialogo.querySelector('[data-form="password"]');
-  aviso(datos, ''); aviso(clave, ''); clave.reset();
+  aviso(datos, '');
+  aviso(clave, '');
+  clave.reset();
   dialogo.showModal();
   try {
     const yo = await llamar('/auth/me');
@@ -168,7 +285,6 @@ async function abrirPerfil(alGuardar) {
   }
 }
 
-// enlaces: [{ texto, href }] que se suman al menú (por ejemplo "Mi panel")
 export function montarMenuUsuario(contenedor, { enlaces = [], alActualizar = () => {} } = {}) {
   if (!document.getElementById('estilos-perfil')) {
     const estilo = document.createElement('style');
@@ -193,7 +309,10 @@ export function montarMenuUsuario(contenedor, { enlaces = [], alActualizar = () 
 
   const boton = contenedor.querySelector('.menu-usuario-btn');
   const lista = contenedor.querySelector('.menu-usuario-lista');
-  const cerrar = () => { lista.hidden = true; boton.setAttribute('aria-expanded', 'false'); };
+  const cerrar = () => {
+    lista.hidden = true;
+    boton.setAttribute('aria-expanded', 'false');
+  };
 
   const actualizar = guardado => {
     contenedor.querySelector('.menu-usuario-nombre').textContent = guardado.name;
