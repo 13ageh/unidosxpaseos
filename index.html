@@ -28,7 +28,7 @@
           <a href="#proyectos">Proyectos</a>
           <a href="#actividades">Actividades</a>
           <a href="#servicios">Servicios</a>
-          <a href="#reportes">Reportes</a> <!-- NUEVO ENLACE AGREGADO AQUÍ -->
+          <a href="#reportes">Reportes</a>
           <a href="#contacto">Contacto</a>
         </nav>
 
@@ -64,7 +64,6 @@
         </div>
       </div>
 
-      <!-- Tarjeta flotante estilo Glassmorphism -->
       <div class="hero-card">
         <div class="card-header">
           <span class="icon">📢</span>
@@ -75,6 +74,7 @@
         <p class="desc" id="hero-event-desc"></p>
         <a href="#actividades" class="card-link">Ver todas las actividades →</a>
       </div>
+    </div>
   </section>
 
   <!-- ======================= PROYECTOS ======================= -->
@@ -116,7 +116,7 @@
     </div>
   </section>
 
-  <!-- ======================= ACTIVIDADES (DINÁMICO) ======================= -->
+  <!-- ======================= ACTIVIDADES ======================= -->
   <section class="section section-activities" id="actividades">
     <div class="container">
       <div class="section-header">
@@ -127,10 +127,7 @@
         <a href="#contacto" class="btn btn-outline">Suscríbete al boletín</a>
       </div>
 
-      <!-- ESTE ES EL CONTENEDOR QUE LLENA EL JAVASCRIPT -->
-      <div class="grid-activities" id="activities-container">
-        <!-- Contenido dinámico generado por JS -->
-      </div>
+      <div class="grid-activities" id="activities-container"></div>
     </div>
   </section>
 
@@ -184,8 +181,8 @@
     </div>
   </section>
 
-  <!-- ======================= NUEVA SECCIÓN: REPORTES / TICKETS (ÚNICA) ======================= -->
-  <section class="section section-activities" id="reportes" style="background: #fff;">
+  <!-- ======================= REPORTES ======================= -->
+  <section class="section section-activities" id="reportes">
     <div class="container">
       <div class="section-header">
         <div>
@@ -194,19 +191,19 @@
         </div>
       </div>
 
-      <!-- Formulario con el estilo de tarjeta (proj-card) -->
       <div class="proj-card" style="max-width: 700px; margin: 0 auto;">
         <form id="form-ticket">
-          
           <div class="input-group">
             <label for="telefono">Tu número de WhatsApp (opcional)</label>
             <input type="tel" id="telefono" name="telefono" placeholder="Ej. 521234567890">
-            <small style="color: #666; font-size: 0.8rem; margin-top: 5px; display: block;">Si lo proporcionas, podremos contactarte por WhatsApp para dar seguimiento.</small>
+            <small style="color: var(--text-light); font-size: 0.8rem; margin-top: 5px; display: block;">
+              Si lo proporcionas, podremos contactarte por WhatsApp para dar seguimiento.
+            </small>
           </div>
-          
+
           <div class="input-group">
             <label for="categoria">Categoría</label>
-            <select id="categoria" name="categoria" style="width: 100%; padding: 12px 16px; border: 1px solid #e2e8f0; border-radius: 8px; background-color: #f8fafc; font-family: inherit; font-size: 1rem;">
+            <select id="categoria" name="categoria" class="form-control">
               <option value="General">General</option>
               <option value="Bache">Bache</option>
               <option value="Fuga de agua">Fuga de agua</option>
@@ -220,34 +217,36 @@
             <label for="asunto">Asunto</label>
             <input type="text" id="asunto" name="asunto" required placeholder="Ej: Fuga de agua en la calle Paseos...">
           </div>
-          
+
           <div class="input-group">
             <label for="descripcion">Descripción del problema</label>
-            <textarea id="descripcion" name="descripcion" required rows="4" placeholder="Cuéntanos qué está pasando, dónde ocurrió y desde cuándo..." style="width: 100%; padding: 12px 16px; border: 1px solid #e2e8f0; border-radius: 8px; background-color: #f8fafc; font-family: inherit; font-size: 1rem; color: #334155; min-height: 120px; resize: vertical; outline: none; transition: all 0.2s;"></textarea>
+            <textarea id="descripcion" name="descripcion" required rows="4" placeholder="Cuéntanos qué está pasando, dónde ocurrió y desde cuándo..." style="min-height: 120px; resize: vertical;"></textarea>
           </div>
-          
-          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 15px;">
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">
             Enviar Reporte
           </button>
         </form>
-        
-        <!-- Aquí aparecerá el mensaje de éxito o error -->
-        <p id="mensaje-ticket" style="font-weight: bold; margin-top: 15px; text-align: center;"></p>
+
+        <p id="mensaje-ticket" style="font-weight: 700; margin-top: 14px; text-align: center;"></p>
       </div>
     </div>
   </section>
 
   <!-- ======================= BANNER DE VENTAS ======================= -->
-  <section class="banner" style="background-color: var(--primary); background-image: none;">
-    <div class="container banner-inner" style="align-items: center;">
+  <section class="banner">
+    <div class="container banner-inner">
       <div class="banner-text">
-        <h2 style="color: white; display: flex; align-items: center; gap: 10px;">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+        <span class="banner-eyebrow">Comunidad de emprendedores</span>
+        <h2>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+          </svg>
           Únete al Grupo de Ventas
         </h2>
-        <p style="color: rgba(255,255,255,0.9);">Un espacio para emprendedores y negocios de nuestra comunidad. Da a conocer tus productos, conecta con más clientes y apoya el consumo local.</p>
+        <p>Un espacio para emprendedores y negocios de nuestra comunidad. Da a conocer tus productos, conecta con más clientes y apoya el consumo local.</p>
       </div>
-      <a href="https://wa.me/523314128723?text=Hola,%20quiero%20unirme%20al%20grupo%20de%20ventas" target="_blank" class="btn btn-white btn-lg" style="background: #25D366; color: white; border: none;">
+      <a href="https://wa.me/523314128723?text=Hola,%20quiero%20unirme%20al%20grupo%20de%20ventas" target="_blank" rel="noopener" class="btn btn-whatsapp btn-lg">
         Unirme por WhatsApp
       </a>
     </div>
@@ -285,40 +284,36 @@
   </footer>
 
   <!-- ======================= MODALES ======================= -->
-  
-  <!-- Modal de Iniciar Sesión -->
   <div class="modal-overlay" id="modal-login">
     <div class="modal-content">
-      <button class="modal-close" onclick="cerrarModal('modal-login')">&times;</button>
+      <button class="modal-close" onclick="cerrarModal('modal-login')" aria-label="Cerrar">&times;</button>
       <div class="modal-header">
         <h2>Bienvenido de nuevo</h2>
         <p>Ingresa a tu cuenta para gestionar tu comunidad.</p>
       </div>
-      <!-- FORMULARIO CON ID PARA EL LOGIN DEL ADMIN -->
       <form id="login-form">
         <div class="input-group">
-          <label>Correo electrónico o Usuario</label>
+          <label for="login-user">Correo electrónico o Usuario</label>
           <input type="text" id="login-user" placeholder="Ingresa tu usuario" required>
         </div>
         <div class="input-group">
-          <label>Contraseña</label>
+          <label for="login-pass">Contraseña</label>
           <input type="password" id="login-pass" placeholder="••••••••" required>
         </div>
         <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Entrar</button>
-        <p class="modal-footer-text">¿No tienes cuenta? <a href="#" onclick="cerrarModal('modal-login'); abrirModal('modal-registro');">Regístrate aquí</a></p>
+        <p class="modal-footer-text">¿No tienes cuenta? <a href="#" onclick="event.preventDefault(); cerrarModal('modal-login'); abrirModal('modal-registro');">Regístrate aquí</a></p>
       </form>
     </div>
   </div>
 
-  <!-- Modal de Registro (Únete) -->
   <div class="modal-overlay" id="modal-registro">
     <div class="modal-content">
-      <button class="modal-close" onclick="cerrarModal('modal-registro')">&times;</button>
+      <button class="modal-close" onclick="cerrarModal('modal-registro')" aria-label="Cerrar">&times;</button>
       <div class="modal-header">
         <h2>Únete a la Comunidad</h2>
         <p>Regístrate para participar en las decisiones de Paseos del Sol.</p>
       </div>
-      <form onsubmit="event.preventDefault(); alert('Demo: Usuario registrado con éxito.');">
+      <form id="registro-form">
         <div class="input-group">
           <label>Nombre completo</label>
           <input type="text" placeholder="Tu nombre" required>
@@ -340,7 +335,6 @@
     </div>
   </div>
 
-  <!-- SCRIPT TIPO MÓDULO -->
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -1,33 +1,80 @@
 .modal-overlay {
-  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-  background: rgba(26, 17, 12, 0.7); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
-  z-index: 2000; display: flex; align-items: center; justify-content: center;
-  opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease;
+  position: fixed;
+  inset: 0;
+  background: rgba(28, 25, 23, 0.58);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+  padding: 16px;
 }
 .modal-overlay.active { opacity: 1; visibility: visible; }
+
 .modal-content {
-  background: var(--white); width: 100%; max-width: 420px; border-radius: var(--radius-lg);
-  padding: 40px; position: relative; transform: translateY(20px); transition: transform 0.3s ease;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); margin: 20px;
+  background: var(--white);
+  width: 100%;
+  max-width: 430px;
+  border-radius: var(--radius-lg);
+  padding: 34px 32px;
+  position: relative;
+  transform: translateY(16px);
+  transition: transform 0.25s ease;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
 }
 .modal-overlay.active .modal-content { transform: translateY(0); }
+
 .modal-close {
-  position: absolute; top: 15px; right: 20px; font-size: 1.8rem; color: var(--text-muted);
-  background: none; border: none; cursor: pointer; transition: color 0.2s;
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--text-light);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  display: grid;
+  place-items: center;
 }
-.modal-close:hover { color: var(--primary); }
+.modal-close:hover { background: var(--primary-soft); color: var(--primary-text); }
+
 .modal-header { text-align: center; margin-bottom: 24px; }
-.modal-header h2 { color: var(--dark); font-size: 1.8rem; margin-bottom: 8px; }
-.modal-header p { color: var(--text-muted); font-size: 0.95rem; }
-.input-group { margin-bottom: 16px; }
-.input-group label { display: block; font-size: 0.9rem; font-weight: 600; color: var(--dark); margin-bottom: 6px; }
-.input-group input {
-  width: 100%; padding: 12px 16px; border: 1px solid var(--border); border-radius: 8px;
-  font-family: inherit; font-size: 1rem; background: var(--bg-light); transition: border-color 0.3s, box-shadow 0.3s;
+.modal-header h2 {
+  color: var(--dark);
+  font-size: 1.55rem;
+  margin-bottom: 8px;
+  letter-spacing: -0.02em;
 }
-.input-group input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(211, 84, 0, 0.1); background: var(--white); }
-.checkbox-group { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; font-size: 0.85rem; color: var(--text-muted); cursor: pointer; }
-.checkbox-group input { margin-top: 3px; cursor: pointer; }
-.modal-footer-text { text-align: center; margin-top: 20px; font-size: 0.9rem; color: var(--text-muted); }
-.modal-footer-text a { color: var(--primary); font-weight: 600; }
+.modal-header p { color: var(--text-muted); font-size: 0.92rem; }
+
+.checkbox-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 16px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.checkbox-group input { margin-top: 3px; cursor: pointer; accent-color: var(--primary); }
+
+.modal-footer-text {
+  text-align: center;
+  margin-top: 18px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+.modal-footer-text a { color: var(--primary-text); font-weight: 700; }
 .modal-footer-text a:hover { text-decoration: underline; }

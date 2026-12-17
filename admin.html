@@ -8,117 +8,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
-  <style>
-    /* Estilos exclusivos del panel */
-    body { background: #f4f6f8; padding-top: 100px; }
-    .admin-container { max-width: 1000px; margin: 0 auto; padding: 0 20px; }
-    .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
-    .admin-card { background: #fff; padding: 24px; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); margin-bottom: 30px; }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-    .form-grid .full { grid-column: span 2; }
-    .admin-card label { font-size: 0.9rem; font-weight: 600; display: block; margin-bottom: 5px; }
-    .admin-card input[type="text"], .admin-card textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit; }
-    .admin-card textarea { resize: vertical; height: 80px; }
-    .table-events { width: 100%; border-collapse: collapse; margin-top: 20px; }
-    .table-events th, .table-events td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
-    .table-events th { background: #f8f9fa; font-weight: 600; }
-    .action-btn { padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; cursor: pointer; border: none; font-weight: 600; margin-right: 5px; }
-    .btn-edit { background: #FFF3E0; color: var(--primary); }
-    .btn-delete { background: #FFEBEE; color: #D32F2F; }
-    .checkbox-group { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
-
-    .admin-card input:not([type="checkbox"]):not([type="hidden"]), .admin-card select:not(.status-select), .admin-card textarea {
-      width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit; background: #fff; }
-    .admin-card { overflow-x: auto; }
-    .form-grid > div { min-width: 0; }
-    [hidden] { display: none !important; }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
-    .tabs .btn[aria-pressed="true"] { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .contadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 20px; }
-    .contador { background: #fff; border: 2px solid transparent; border-radius: var(--radius); padding: 16px; text-align: left; cursor: pointer; font-family: inherit; box-shadow: var(--shadow-sm); }
-    .contador strong { display: block; font-size: 1.8rem; line-height: 1.2; }
-    .contador[aria-pressed="true"] { border-color: var(--primary); }
-    .filtros { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
-    .table-events td { vertical-align: top; overflow-wrap: anywhere; }
-    .status-select { padding: 6px; border-radius: 6px; font-family: inherit; }
-    @media (max-width: 640px) {
-      .form-grid, .filtros { grid-template-columns: 1fr; }
-      .form-grid .full { grid-column: auto; }
-      .contadores { grid-template-columns: 1fr 1fr; }
-      .navbar .logo-text { font-size: .95rem; }
-      .navbar .nav-actions { flex-direction: column; width: auto; gap: 4px; }
-      .navbar .nav-actions .btn { width: auto; padding: 6px 12px; font-size: .8rem; }
-      .tabla-reportes thead { display: none; }
-      .tabla-reportes, .tabla-reportes tbody, .tabla-reportes tr, .tabla-reportes td { display: block; width: 100%; }
-      .tabla-reportes tr { border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 12px; padding: 8px; }
-      .tabla-reportes td { border: 0; padding: 4px; }
-      .tabla-reportes td[data-t]::before { content: attr(data-t) ": "; color: var(--text-muted); font-size: .8rem; }
-    }
-
-    /* ---- Reportes: secciones y tarjetas desplegables ---- */
-    .grupo { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); margin-top: 14px; overflow: hidden; }
-    .grupo > summary, .reporte > summary, .usuario > summary { list-style: none; cursor: pointer; }
-    .grupo > summary::-webkit-details-marker, .reporte > summary::-webkit-details-marker, .usuario > summary::-webkit-details-marker { display: none; }
-    .grupo > summary { display: flex; align-items: center; gap: 10px; padding: 14px 16px; font-weight: 800; background: #fafafa; }
-    .grupo > summary::before, .reporte > summary::after, .usuario > summary::after { content: '▸'; color: var(--text-muted); transition: transform .2s; }
-    .grupo > summary::before { order: -1; }
-    .grupo[open] > summary::before, .reporte[open] > summary::after, .usuario[open] > summary::after { transform: rotate(90deg); }
-    .punto { width: 10px; height: 10px; border-radius: 50%; flex: none; }
-    .e-abierto { background: #D97706; } .e-proceso { background: #2563EB; } .e-resuelto { background: #16A34A; } .e-cancelado { background: #64748B; } .e-sin { background: #DC2626; }
-    .grupo-n { margin-left: auto; padding: 2px 10px; border-radius: 999px; background: #eef0f3; font-size: .85rem; }
-    .reporte { border-top: 1px solid var(--border); }
-    .reporte > summary { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 2px 12px; padding: 12px 16px; }
-    .reporte > summary::after { grid-column: 3; grid-row: 1 / span 2; }
-    .reporte > summary:hover, .usuario > summary:hover { background: #FFF8F2; }
-    .folio { grid-row: 1 / span 2; font-weight: 800; color: var(--text-muted); }
-    .reporte-titulo { font-weight: 700; overflow-wrap: anywhere; }
-    .reporte-meta { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .85rem; color: var(--text-muted); }
-    .etiqueta { display: inline-block; padding: 1px 10px; border-radius: 999px; background: #FFF3E0; color: var(--primary); font-size: .8rem; font-weight: 700; }
-    .reporte-cuerpo { padding: 4px 16px 18px 16px; display: grid; gap: 12px; }
-    .reporte-desc { white-space: pre-wrap; overflow-wrap: anywhere; background: #fafafa; border-radius: 8px; padding: 10px 12px; }
-    .datos { list-style: none; display: grid; gap: 6px; }
-    .datos li { display: flex; gap: 8px; }
-    .datos li > span { min-width: 90px; color: var(--text-muted); font-size: .9rem; }
-    .cambiar-estado { display: grid; gap: 4px; font-weight: 600; max-width: 260px; }
-    .vacio { text-align: center; padding: 24px 8px; color: var(--text-muted); }
-
-    /* ---- Usuarios: tarjetas desplegables ---- */
-    .usuario { border: 1px solid var(--border); border-radius: var(--radius); margin-top: 10px; background: #fff; overflow: hidden; }
-    .usuario > summary { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
-    .usuario > summary::after { margin-left: 4px; }
-    .avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: #fff; font-weight: 800; }
-    .usuario-info { flex: 1; min-width: 0; display: grid; }
-    .usuario-info strong, .usuario-info small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .usuario-info small { color: var(--text-muted); }
-    .usuario-etiquetas { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-    .e-activo { background: #DCFCE7; color: #166534; } .e-inactivo { background: #FEE2E2; color: #991B1B; }
-    .usuario-cuerpo { padding: 4px 16px 18px; display: grid; gap: 14px; border-top: 1px solid var(--border); }
-    .usuario-cuerpo > .datos { margin-top: 12px; }
-    .campo { display: grid; gap: 4px; font-weight: 600; max-width: 260px; }
-    .permisos { border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px 14px; display: grid; gap: 8px; }
-    .permisos[hidden] { display: none; }
-    .permisos legend { padding: 0 6px; font-weight: 700; }
-    .admin-card .permisos .permiso { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; }
-    .admin-card .permisos .permiso input { width: auto; margin-top: 5px; padding: 0; }
-    .permiso span { display: grid; } .permiso small { color: var(--text-muted); }
-    .descripcion-rol { background: #FFF3E0; border-radius: 8px; padding: 10px 14px; margin-bottom: 10px; }
-    #permisos-nuevo-lista { display: grid; gap: 8px; }
-    .acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    @media (max-width: 640px) {
-      .usuario-etiquetas { display: none; }
-      .reporte > summary { grid-template-columns: auto 1fr auto; }
-    }
-  </style>
 </head>
-<body>
+<body class="admin-page">
 
   <header class="navbar">
     <div class="container nav-container">
       <a href="index.html" class="brand">
+        <img src="assets/logo.png" alt="Unidos por Paseos" class="logo-img" />
         <span class="logo-text">Unidos por Paseos (Admin)</span>
       </a>
       <div class="nav-actions">
-        <!-- Nombre de la persona con menú: Mi perfil, volver al sitio, cerrar sesión -->
         <div id="menu-usuario"></div>
       </div>
     </div>
@@ -139,100 +38,94 @@
     <p id="sin-permisos" class="admin-card" hidden>Tu cuenta todavía no tiene permisos asignados. Pídele al super administrador que te los active.</p>
 
     <section data-seccion="actividades" hidden>
-    <!-- Formulario Crear/Editar -->
-    <div class="admin-card">
-      <h2 id="form-title" style="margin-bottom: 20px;">Crear Nueva Actividad</h2>
-      <form id="event-form">
-        <input type="hidden" id="event-id" />
-        <div class="form-grid">
-          <div>
-            <label>Título</label>
-            <input type="text" id="event-title" required placeholder="Ej: Bazar de Navidad" />
+      <div class="admin-card">
+        <h2 id="form-title" style="margin-bottom: 20px;">Crear Nueva Actividad</h2>
+        <form id="event-form">
+          <input type="hidden" id="event-id" />
+          <div class="form-grid">
+            <div>
+              <label>Título</label>
+              <input type="text" id="event-title" required placeholder="Ej: Bazar de Navidad" />
+            </div>
+            <div>
+              <label>Categoría / Etiqueta</label>
+              <input type="text" id="event-tag" required placeholder="Ej: Evento Especial, Comunidad" />
+            </div>
+            <div>
+              <label>Día (Número)</label>
+              <input type="text" id="event-day" required placeholder="Ej: 24" />
+            </div>
+            <div>
+              <label>Mes</label>
+              <select id="event-month" required>
+                <option value="" disabled selected>Selecciona un mes</option>
+                <option value="ENE">Enero (ENE)</option>
+                <option value="FEB">Febrero (FEB)</option>
+                <option value="MAR">Marzo (MAR)</option>
+                <option value="ABR">Abril (ABR)</option>
+                <option value="MAY">Mayo (MAY)</option>
+                <option value="JUN">Junio (JUN)</option>
+                <option value="JUL">Julio (JUL)</option>
+                <option value="AGO">Agosto (AGO)</option>
+                <option value="SEP">Septiembre (SEP)</option>
+                <option value="OCT">Octubre (OCT)</option>
+                <option value="NOV">Noviembre (NOV)</option>
+                <option value="DIC">Diciembre (DIC)</option>
+              </select>
+            </div>
+            <div>
+              <label>Ubicación</label>
+              <input type="text" id="event-location" required placeholder="Lugar del evento" />
+            </div>
+            <div>
+              <label>Horario</label>
+              <input type="text" id="event-time" required placeholder="Ej: 10:00 AM" />
+            </div>
+            <div>
+              <label>Cuota para expositores en MXN (solo bazares)</label>
+              <input type="number" id="event-fee" min="1" step="0.01" placeholder="Vacío si no es bazar" />
+            </div>
+            <div>
+              <label>Fecha límite de pago</label>
+              <input type="date" id="event-deadline" />
+            </div>
+            <div class="full">
+              <label>Descripción</label>
+              <textarea id="event-desc" required placeholder="Detalles del evento..."></textarea>
+            </div>
+            <div class="full">
+              <label>URL de la Imagen (Opcional - Solo si es destacado)</label>
+              <input type="text" id="event-image" placeholder="assets/img/mi-imagen.jpg" />
+            </div>
           </div>
-          <div>
-            <label>Categoría / Etiqueta</label>
-            <input type="text" id="event-tag" required placeholder="Ej: Evento Especial, Comunidad" />
-          </div>
-          <div>
-            <label>Día (Número)</label>
-            <input type="text" id="event-day" required placeholder="Ej: 24" />
-          </div>
-          <div>
-            <label>Mes</label>
-            <!-- AQUÍ ESTÁ EL CAMBIO A SELECT -->
-            <select id="event-month" required style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit; background: white;">
-              <option value="" disabled selected>Selecciona un mes</option>
-              <option value="ENE">Enero (ENE)</option>
-              <option value="FEB">Febrero (FEB)</option>
-              <option value="MAR">Marzo (MAR)</option>
-              <option value="ABR">Abril (ABR)</option>
-              <option value="MAY">Mayo (MAY)</option>
-              <option value="JUN">Junio (JUN)</option>
-              <option value="JUL">Julio (JUL)</option>
-              <option value="AGO">Agosto (AGO)</option>
-              <option value="SEP">Septiembre (SEP)</option>
-              <option value="OCT">Octubre (OCT)</option>
-              <option value="NOV">Noviembre (NOV)</option>
-              <option value="DIC">Diciembre (DIC)</option>
-            </select>
-          </div>
-          <div>
-            <label>Ubicación</label>
-            <input type="text" id="event-location" required placeholder="Lugar del evento" />
-          </div>
-          <div>
-            <label>Horario</label>
-            <input type="text" id="event-time" required placeholder="Ej: 10:00 AM" />
-          </div>
-          <div>
-            <label>Cuota para expositores en MXN (solo bazares)</label>
-            <input type="number" id="event-fee" min="1" step="0.01" placeholder="Vacío si no es bazar" />
-          </div>
-          <div>
-            <label>Fecha límite de pago</label>
-            <input type="date" id="event-deadline" />
-          </div>
-          <div class="full">
-            <label>Descripción</label>
-            <textarea id="event-desc" required placeholder="Detalles del evento..."></textarea>
-          </div>
-          <div class="full">
-            <label>URL de la Imagen (Opcional - Solo si es destacado)</label>
-            <input type="text" id="event-image" placeholder="assets/img/mi-imagen.jpg" />
-          </div>
-        </div>
-        
-        <div class="checkbox-group">
-          <input type="checkbox" id="event-featured" />
-          <label for="event-featured" style="margin:0; cursor:pointer;">Marcar como Evento Destacado (Tarjeta Grande)</label>
-        </div>
 
-        <div style="margin-top: 20px; display: flex; gap: 10px;">
-          <button type="submit" class="btn btn-primary">Guardar Actividad</button>
-          <button type="button" id="btn-cancel" class="btn btn-outline" style="display:none;">Cancelar Edición</button>
-        </div>
-      </form>
-    </div>
+          <div class="checkbox-group">
+            <input type="checkbox" id="event-featured" />
+            <label for="event-featured" style="margin:0; cursor:pointer;">Marcar como Evento Destacado (Tarjeta Grande)</label>
+          </div>
 
-    <!-- Tabla de Eventos -->
-    <div class="admin-card">
-      <h2>Actividades Actuales</h2>
-      <table class="table-events">
-        <thead>
-          <tr>
-            <th>Fecha</th>
-            <th>Título</th>
-            <th>Categoría</th>
-            <th>Destacado</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody id="events-table-body">
-          <!-- JS inyectará las filas aquí -->
-        </tbody>
-      </table>
-    </div>
+          <div style="margin-top: 20px; display: flex; gap: 10px;">
+            <button type="submit" class="btn btn-primary">Guardar Actividad</button>
+            <button type="button" id="btn-cancel" class="btn btn-outline" style="display:none;">Cancelar Edición</button>
+          </div>
+        </form>
+      </div>
 
+      <div class="admin-card">
+        <h2>Actividades Actuales</h2>
+        <table class="table-events">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Título</th>
+              <th>Categoría</th>
+              <th>Destacado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="events-table-body"></tbody>
+        </table>
+      </div>
     </section>
 
     <section data-seccion="reportes" hidden>
@@ -244,10 +137,12 @@
         <button class="contador" data-estado="Cancelado"><strong id="n-cancelado">–</strong>Cancelados</button>
       </div>
       <div class="admin-card">
-        <h2 style="margin-bottom: 15px;">Reportes de vecinos</h2>
+        <h2>Reportes de vecinos</h2>
         <div class="filtros">
           <input type="search" id="filtro-texto" placeholder="Buscar por asunto, descripción o teléfono" />
-          <select id="filtro-categoria"><option value="">Todas las categorías</option></select>
+          <select id="filtro-categoria">
+            <option value="">Todas las categorías</option>
+          </select>
         </div>
         <div id="lista-reportes"></div>
       </div>
@@ -257,75 +152,76 @@
       <div class="admin-card">
         <h2>Pagos de expositores</h2>
         <table class="table-events">
-          <thead><tr><th>Bazar</th><th>Expositor</th><th>Correo</th><th>Monto</th><th>Estado</th><th>Operación MP</th></tr></thead>
+          <thead>
+            <tr>
+              <th>Bazar</th>
+              <th>Expositor</th>
+              <th>Correo</th>
+              <th>Monto</th>
+              <th>Estado</th>
+              <th>Operación MP</th>
+            </tr>
+          </thead>
           <tbody id="pagos-table-body"></tbody>
         </table>
       </div>
     </section>
 
     <section data-seccion="usuarios" hidden>
-    <!-- Sección de Usuarios -->
-    <div class="admin-card" id="card-crear-usuario" style="margin-top: 30px;">
-      <h2>Crear Nuevo Usuario</h2>
-      <form id="user-form">
-        <div class="form-grid">
-          <div><label>Nombre(s)</label><input type="text" id="user-first-name" required /></div>
-          <div><label>Apellidos</label><input type="text" id="user-last-name" /></div>
-          <div><label>Correo Electrónico</label><input type="email" id="user-email" required /></div>
-          <div><label>Teléfono</label><input type="tel" id="user-phone" /></div>
-          <div><label>Contraseña</label><input type="password" id="user-password" required /></div>
-          <div>
-            <label>Rol</label>
-            <select id="user-role" required style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px;">
-              <option value="colono">Colono</option>
-              <option value="expositor">Expositor</option>
-              <option value="staff_admin" id="opcion-staff">Staff Admin</option>
-              <option value="super_admin" id="opcion-super">Super Admin</option>
-            </select>
+      <div class="admin-card" id="card-crear-usuario">
+        <h2>Crear Nuevo Usuario</h2>
+        <form id="user-form">
+          <div class="form-grid">
+            <div><label>Nombre(s)</label><input type="text" id="user-first-name" required /></div>
+            <div><label>Apellidos</label><input type="text" id="user-last-name" /></div>
+            <div><label>Correo Electrónico</label><input type="email" id="user-email" required /></div>
+            <div><label>Teléfono</label><input type="tel" id="user-phone" /></div>
+            <div><label>Contraseña</label><input type="password" id="user-password" required /></div>
+            <div>
+              <label>Rol</label>
+              <select id="user-role" required>
+                <option value="colono">Colono</option>
+                <option value="expositor">Expositor</option>
+                <option value="staff_admin" id="opcion-staff">Staff Admin</option>
+                <option value="super_admin" id="opcion-super">Super Admin</option>
+              </select>
+            </div>
+            <div class="full">
+              <p id="descripcion-rol" class="descripcion-rol"></p>
+              <fieldset class="permisos" id="permisos-nuevo" hidden>
+                <legend>Permisos de esta persona del staff</legend>
+                <div id="permisos-nuevo-lista"></div>
+              </fieldset>
+            </div>
           </div>
-          <div class="full">
-            <p id="descripcion-rol" class="descripcion-rol"></p>
-            <fieldset class="permisos" id="permisos-nuevo" hidden>
-              <legend>Permisos de esta persona del staff</legend>
-              <div id="permisos-nuevo-lista"></div>
-            </fieldset>
-          </div>
-        </div>
-        <button type="submit" class="btn btn-primary" style="margin-top: 15px;">Registrar Usuario</button>
-      </form>
-      <p id="mensaje-usuario" style="font-weight: bold; margin-top: 15px;"></p>
-    </div>
+          <button type="submit" class="btn btn-primary" style="margin-top: 6px;">Registrar Usuario</button>
+        </form>
+        <p id="mensaje-usuario" style="font-weight: 700; margin-top: 14px;"></p>
+      </div>
 
-    <!-- Usuarios registrados: una tarjeta desplegable por persona -->
-    <div class="admin-card" id="card-lista-usuarios" style="margin-top: 30px;">
-      <h2 style="margin-bottom: 15px;">Usuarios registrados</h2>
-      <div id="lista-usuarios"></div>
-    </div>
+      <div class="admin-card" id="card-lista-usuarios">
+        <h2>Usuarios registrados</h2>
+        <div id="lista-usuarios"></div>
+      </div>
     </section>
   </main>
 
-  <!-- SCRIPT DE SEGURIDAD (Auth Guard) -->
   <script>
-    // Verificamos si existe el token en el navegador
     const token = localStorage.getItem('paseos_token');
     const userStr = localStorage.getItem('paseos_user');
 
     if (!token || !userStr) {
-      // Si no hay token, lo pateamos al inicio
       window.location.href = 'index.html';
     } else {
       const user = JSON.parse(userStr);
-      // Si no es admin, también lo pateamos
       if (user.role === 'expositor') {
         window.location.href = 'expositor.html';
       } else if (user.role !== 'super_admin' && user.role !== 'staff_admin') {
-        alert('Acceso denegado. No tienes permisos de administrador.');
         window.location.href = 'index.html';
       }
     }
   </script>
-  
-  <!-- Tu script actual del admin -->
+
   <script type="module" src="js/admin.js"></script>
 </body>
 </html>

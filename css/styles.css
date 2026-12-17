@@ -2,6 +2,7 @@
 @import url('base/variables.css');
 @import url('layout/navbar.css');
 @import url('layout/hero.css');
+@import url('layout/admin.css');
 @import url('components/projects.css');
 @import url('components/events.css');
 @import url('components/modals.css');

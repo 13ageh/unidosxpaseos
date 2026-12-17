@@ -1,9 +1,9 @@
-import { montarMenuUsuario, llamar as api, cerrarSesion, usuarioActual } from './perfil.js';
+import { montarMenuUsuario, llamar as api, usuarioActual } from './perfil.js';
+import { mostrarToast } from './modules/toast.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
   const $ = id => document.getElementById(id);
 
-  // Evita que el texto escrito por un vecino se ejecute como HTML
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const fecha = v => v ? new Date(v).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
   const mensaje = texto => `<p class="vacio">${esc(texto)}</p>`;
@@ -16,17 +16,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     alActualizar: u => { usuario = { ...usuario, ...u }; }
   });
 
-  // Datos y permisos actuales de la cuenta (vienen de la base, no del navegador)
   let permisos = [];
   try {
     const yo = await api('/auth/me');
     usuario = { ...usuario, ...yo };
     permisos = yo.permisos;
-    localStorage.setItem('paseos_user', JSON.stringify({ id: yo.id, name: yo.name, last_name: yo.last_name, role: yo.role }));
+    localStorage.setItem('paseos_user', JSON.stringify({
+      id: yo.id, name: yo.name, last_name: yo.last_name, role: yo.role
+    }));
   } catch (error) {
-    alert(error.message);
+    mostrarToast(error.message, 'error');
     return;
   }
+
   if (usuario.role === 'expositor') { window.location.href = 'expositor.html'; return; }
   if (!['super_admin', 'staff_admin'].includes(usuario.role)) { window.location.href = 'index.html'; return; }
 
@@ -68,7 +70,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     let n = String(telefono).replace(/\D/g, '');
     if (n.length === 10) n = '52' + n;
     if (n.length < 11) return esc(telefono);
-    return `<a href="https://wa.me/${n}" target="_blank" rel="noopener" style="color:#128C7E; font-weight:600;">${esc(telefono)} · WhatsApp</a>`;
+    return `<a href="https://wa.me/${n}" target="_blank" rel="noopener" style="color:#047857; font-weight:700;">${esc(telefono)} · WhatsApp</a>`;
   }
 
   function tarjetaReporte(t) {
@@ -103,16 +105,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('n-proceso').textContent = contar('En Proceso');
     $('n-resuelto').textContent = contar('Resuelto');
     $('n-cancelado').textContent = contar('Cancelado');
-    document.querySelectorAll('.contador').forEach(b => b.setAttribute('aria-pressed', b.dataset.estado === estadoActivo));
+
+    document.querySelectorAll('.contador').forEach(b =>
+      b.setAttribute('aria-pressed', b.dataset.estado === estadoActivo)
+    );
 
     const texto = $('filtro-texto').value.trim().toLowerCase();
     const categoria = $('filtro-categoria').value;
     const visibles = tickets.filter(t =>
       (!estadoActivo || estadoDe(t) === estadoActivo) &&
       (!categoria || (t.category || 'General') === categoria) &&
-      (!texto || `${t.title} ${t.description} ${t.telefono || ''}`.toLowerCase().includes(texto)));
+      (!texto || `${t.title} ${t.description} ${t.telefono || ''}`.toLowerCase().includes(texto))
+    );
 
-    // Con un filtro activo se abren las secciones para ver los resultados
     const filtrando = Boolean(texto || categoria || estadoActivo);
     const html = Object.keys(GRUPOS).map(estado => {
       const items = visibles.filter(t => estadoDe(t) === estado);
@@ -124,10 +129,10 @@ document.addEventListener('DOMContentLoaded', async () => {
           ${items.map(tarjetaReporte).join('')}
         </details>`;
     }).join('');
+
     $('lista-reportes').innerHTML = html || mensaje(tickets.length ? 'No hay reportes con esos filtros.' : 'Todavía no hay reportes.');
   }
 
-  // Se recuerda qué secciones y reportes dejó abiertos la persona
   $('lista-reportes').addEventListener('click', e => {
     const resumen = e.target.closest('summary');
     if (!resumen) return;
@@ -141,16 +146,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     estadoActivo = b.dataset.estado;
     pintarTickets();
   }));
+
   $('filtro-texto').addEventListener('input', pintarTickets);
   $('filtro-categoria').addEventListener('change', pintarTickets);
+
   $('lista-reportes').addEventListener('change', async e => {
     if (!e.target.matches('.status-select')) return;
     try {
       await api(`/tickets/${encodeURIComponent(e.target.dataset.id)}`, 'PUT', { estado: e.target.value });
       reportesAbiertos.add(String(e.target.dataset.id));
-      gruposAbiertos.add(e.target.value); // para ver a dónde se movió
+      gruposAbiertos.add(e.target.value);
+      mostrarToast('Estado actualizado', 'ok');
     } catch (error) {
-      alert(error.message);
+      mostrarToast(error.message, 'error');
     }
     await cargarTickets();
   });
@@ -195,18 +203,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     e.preventDefault();
     const id = $('event-id').value;
     if (Boolean($('event-fee').value) !== Boolean($('event-deadline').value)) {
-      alert('Para un bazar captura la cuota y la fecha límite de pago.');
+      mostrarToast('Para un bazar captura la cuota y la fecha límite de pago.', 'error');
       return;
     }
     const datos = { id: id || Date.now().toString(), featured: $('event-featured').checked };
     for (const [clave, campo] of Object.entries(campos)) datos[clave] = $(campo).value;
     try {
       await api(id ? `/events/${encodeURIComponent(id)}` : '/events', id ? 'PUT' : 'POST', datos);
-      alert(id ? 'Actividad actualizada' : 'Actividad creada con éxito');
+      mostrarToast(id ? 'Actividad actualizada' : 'Actividad creada con éxito', 'ok');
       limpiarFormulario();
       await cargarEventos();
     } catch (error) {
-      alert(error.message);
+      mostrarToast(error.message, 'error');
     }
   });
 
@@ -215,20 +223,26 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (editar) {
       const ev = eventos.find(x => String(x.id) === editar);
       if (!ev) return;
-      const valores = { ...ev, desc: ev.description, image: ev.image_url || '', paymentDeadline: ev.payment_deadline };
+      const valores = {
+        ...ev,
+        desc: ev.description,
+        image: ev.image_url || '',
+        paymentDeadline: ev.payment_deadline
+      };
       for (const [clave, campo] of Object.entries(campos)) $(campo).value = valores[clave] ?? '';
       $('event-id').value = ev.id;
       $('event-featured').checked = Boolean(ev.is_featured);
       $('form-title').textContent = 'Editar Actividad';
-      $('btn-cancel').style.display = 'inline-block';
+      $('btn-cancel').style.display = 'inline-flex';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     if (borrar && confirm('¿Borrar esta actividad permanentemente?')) {
       try {
         await api(`/events/${encodeURIComponent(borrar)}`, 'DELETE');
+        mostrarToast('Actividad eliminada', 'ok');
         await cargarEventos();
       } catch (error) {
-        alert(error.message);
+        mostrarToast(error.message, 'error');
       }
     }
   });
@@ -279,7 +293,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           </label>`).join('')}
       </fieldset>
       <div class="acciones">
-        <button class="btn btn-primary" data-guardar="${esc(u.id)}" data-rol-actual="${esc(u.role)}">Guardar cambios</button>
+        <button class="btn btn-primary btn-sm" data-guardar="${esc(u.id)}" data-rol-actual="${esc(u.role)}">Guardar cambios</button>
         <button class="action-btn ${u.status === 'active' ? 'btn-delete' : 'btn-edit'}"
           data-id="${esc(u.id)}" data-nuevo="${u.status === 'active' ? 'suspended' : 'active'}">
           ${u.status === 'active' ? 'Suspender' : 'Activar'}
@@ -307,7 +321,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             <li><span>Rol</span>${esc(ROLES[u.role] || u.role)}</li>
             <li><span>Estado</span>${esc(ETIQUETAS[u.status] || u.status || 'Sin estado')}</li>
             <li><span>Registro</span>${esc(fecha(u.created_at))}</li>
-            ${u.role === 'staff_admin' && !esSuper ? `<li><span>Permisos</span>${esc(u.permisos.length) } de ${esc(catalogo.length || 5)}</li>` : ''}
+            ${u.role === 'staff_admin' && !esSuper ? `<li><span>Permisos</span>${esc(u.permisos.length)} de ${esc(catalogo.length || 5)}</li>` : ''}
             ${u.role === 'super_admin' ? '<li><span>Permisos</span>Acceso total</li>' : ''}
           </ul>
           ${esSuper && !yo ? controlesUsuario(u) : ''}
@@ -346,20 +360,21 @@ document.addEventListener('DOMContentLoaded', async () => {
           await api(`/auth/users/${encodeURIComponent(guardar)}/permisos`, 'PUT', { permisos: marcados });
         }
         await cargarUsuarios();
-        alert('Cambios guardados');
+        mostrarToast('Cambios guardados', 'ok');
       } else if (eliminar && confirm(`¿Eliminar definitivamente la cuenta ${correo}?`)) {
         await api(`/auth/users/${encodeURIComponent(eliminar)}`, 'DELETE');
+        mostrarToast('Usuario eliminado', 'ok');
         await cargarUsuarios();
       } else if (id) {
         await api(`/auth/users/${encodeURIComponent(id)}`, 'PUT', { status: nuevo });
+        mostrarToast(nuevo === 'active' ? 'Usuario activado' : 'Usuario suspendido', 'ok');
         await cargarUsuarios();
       }
     } catch (error) {
-      alert(error.message);
+      mostrarToast(error.message, 'error');
     }
   });
 
-  // Los permisos solo aplican al rol Staff
   $('lista-usuarios').addEventListener('change', e => {
     if (!e.target.matches('[data-rol]')) return;
     e.target.closest('.usuario').querySelector('[data-permisos]').hidden = e.target.value !== 'staff_admin';
@@ -385,23 +400,24 @@ document.addEventListener('DOMContentLoaded', async () => {
         permisos: permisosNuevo
       });
       aviso.textContent = '✅ Usuario creado con éxito';
-      aviso.style.color = 'green';
+      aviso.style.color = 'var(--success-text)';
       $('user-form').reset();
       actualizarRolNuevo();
+      mostrarToast('Usuario creado con éxito', 'ok');
       await cargarUsuarios();
     } catch (error) {
       aviso.textContent = error.message;
-      aviso.style.color = '#D32F2F';
+      aviso.style.color = 'var(--danger-text)';
     }
   });
 
-  // Al elegir el rol se explica qué puede hacer; si es Staff, se eligen sus permisos
   const DESCRIPCION_ROL = {
     colono: '<b>Colono:</b> envía reportes y consulta las actividades. No entra al panel.',
     expositor: '<b>Expositor:</b> ve los bazares abiertos y paga su lugar en línea. No entra al panel.',
     staff_admin: '<b>Staff:</b> entra al panel, pero solo a lo que marques en los permisos.',
     super_admin: '<b>Super admin:</b> acceso total, incluidos usuarios y permisos.'
   };
+
   function actualizarRolNuevo() {
     const rol = $('user-role').value;
     $('descripcion-rol').innerHTML = DESCRIPCION_ROL[rol] || '';
@@ -409,7 +425,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   $('user-role').addEventListener('change', actualizarRolNuevo);
 
-  // ========== PESTAÑAS (solo las que la cuenta puede usar) ==========
+  // ========== PESTAÑAS ==========
   const PESTANAS = {
     reportes: { permisos: ['tickets'], cargar: cargarTickets },
     actividades: { permisos: ['events'], cargar: cargarEventos },
@@ -419,16 +435,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   const disponibles = Object.keys(PESTANAS).filter(n => tiene(...PESTANAS[n].permisos));
 
   function ver(nombre) {
-    document.querySelectorAll('[data-seccion]').forEach(s => s.hidden = s.dataset.seccion !== nombre);
+    document.querySelectorAll('[data-seccion]').forEach(s => { s.hidden = s.dataset.seccion !== nombre; });
     document.querySelectorAll('[data-ver]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ver === nombre));
     PESTANAS[nombre].cargar();
   }
+
   document.querySelectorAll('[data-ver]').forEach(b => {
     b.hidden = !disponibles.includes(b.dataset.ver);
     b.addEventListener('click', () => ver(b.dataset.ver));
   });
 
-  // Quien no es super admin solo registra colonos y expositores
   if (!esSuper) { $('opcion-staff').remove(); $('opcion-super').remove(); }
   if (esSuper) {
     try {
