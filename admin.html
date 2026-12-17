@@ -24,9 +24,14 @@
   </header>
 
   <main class="admin-container">
-    <div class="admin-header">
-      <h1>Panel de administración</h1>
-    </div>
+    <section class="admin-welcome" aria-live="polite">
+      <div class="admin-welcome-text">
+        <span class="admin-welcome-eyebrow">Panel de administración</span>
+        <h1 id="admin-welcome-title">Bienvenido</h1>
+        <p id="admin-welcome-subtitle">Gestiona reportes, actividades, pagos y usuarios de la comunidad.</p>
+      </div>
+      <div class="admin-welcome-avatar" id="admin-welcome-avatar" aria-hidden="true">A</div>
+    </section>
 
     <nav class="tabs">
       <button class="btn btn-outline" data-ver="reportes">Reportes</button>

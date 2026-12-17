@@ -49,7 +49,6 @@ export function initModals() {
         if (response.ok) {
           localStorage.setItem('paseos_token', data.token);
           localStorage.setItem('paseos_user', JSON.stringify(data.user));
-          mostrarToast(`¡Bienvenido, ${data.user.name}!`, 'ok');
 
           const destino = {
             super_admin: 'admin.html',
@@ -59,13 +58,16 @@ export function initModals() {
 
           if (destino) {
             window.location.href = destino;
-          } else {
-            cerrarModal('modal-login');
-            window.location.reload();
+            return;
           }
-        } else {
-          mostrarToast(data.error || 'Error al iniciar sesión', 'error');
+
+          // Colono: no tiene panel; cerramos el modal y recargamos para mostrar su sesión en la barra
+          cerrarModal('modal-login');
+          window.location.reload();
+          return;
         }
+
+        mostrarToast(data.error || 'Error al iniciar sesión', 'error');
       } catch (error) {
         console.error('Error de conexión:', error);
         mostrarToast('No se pudo conectar con el servidor. Intenta más tarde.', 'error');

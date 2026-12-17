@@ -10,20 +10,50 @@ document.addEventListener('DOMContentLoaded', async () => {
   const filaMensaje = (columnas, texto) =>
     `<tr><td colspan="${columnas}" style="text-align:center;">${esc(texto)}</td></tr>`;
 
-  let usuario = usuarioActual();
+    let usuario = usuarioActual();
+
+  function nombreCompletoUsuario(u) {
+    const base = (u.first_name || u.name || '').trim();
+    const apellido = (u.last_name || '').trim();
+    if (base && apellido && !base.toLowerCase().includes(apellido.toLowerCase())) {
+      return `${base} ${apellido}`;
+    }
+    return base || apellido || 'Administrador';
+  }
+
+  function etiquetaRolBienvenida(role) {
+    return {
+      super_admin: 'SuperAdmin',
+      staff_admin: 'Staff',
+      expositor: 'Expositor',
+      colono: 'Colono'
+    }[role] || 'Usuario';
+  }
+
+  function actualizarBienvenida() {
+    const nombre = nombreCompletoUsuario(usuario);
+    const rol = etiquetaRolBienvenida(usuario.role);
+    const titulo = $('admin-welcome-title');
+    if (titulo) titulo.textContent = `Bienvenido ${rol}, ${nombre}`;
+    const avatar = $('admin-welcome-avatar');
+    if (avatar) avatar.textContent = nombre.trim().charAt(0).toUpperCase();
+  }
+
+  actualizarBienvenida();
+
   montarMenuUsuario($('menu-usuario'), {
     enlaces: [{ texto: 'Volver al sitio', href: 'index.html' }],
-    alActualizar: u => { usuario = { ...usuario, ...u }; }
+    alActualizar: u => { usuario = { ...usuario, ...u }; actualizarBienvenida(); }
   });
 
+  // Datos y permisos actuales de la cuenta (vienen de la base, no del navegador)
   let permisos = [];
   try {
     const yo = await api('/auth/me');
     usuario = { ...usuario, ...yo };
     permisos = yo.permisos;
-    localStorage.setItem('paseos_user', JSON.stringify({
-      id: yo.id, name: yo.name, last_name: yo.last_name, role: yo.role
-    }));
+    localStorage.setItem('paseos_user', JSON.stringify({ id: yo.id, name: yo.name, last_name: yo.last_name, role: yo.role }));
+    actualizarBienvenida();
   } catch (error) {
     mostrarToast(error.message, 'error');
     return;

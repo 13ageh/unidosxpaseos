@@ -1,0 +1,286 @@
+.expositor-main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 108px 20px 72px;
+}
+
+.expositor-welcome {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  background: linear-gradient(135deg, #FFF7ED 0%, #FFFFFF 60%, #FFF7ED 100%);
+  border: 1px solid var(--primary-border);
+  border-radius: var(--radius-lg);
+  padding: 26px 28px;
+  margin-bottom: 28px;
+  box-shadow: var(--shadow-sm);
+}
+
+.expositor-eyebrow {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--primary-text);
+  margin-bottom: 6px;
+}
+
+.expositor-welcome h1 {
+  font-size: 1.8rem;
+  line-height: 1.15;
+  color: var(--dark);
+  letter-spacing: -0.025em;
+  margin-bottom: 6px;
+}
+
+.expositor-welcome p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  max-width: 560px;
+}
+
+.expositor-welcome-avatar {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.35rem;
+  box-shadow: 0 6px 16px -4px rgba(234, 88, 12, 0.45);
+}
+
+.expositor-section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.15rem;
+  color: var(--dark);
+  letter-spacing: -0.015em;
+  margin: 28px 0 14px;
+}
+
+.bazar-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.bazar-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--primary-border);
+}
+
+.bazar-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.bazar-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--primary-text);
+  margin-bottom: 4px;
+}
+
+.bazar-card h3 {
+  font-size: 1.3rem;
+  color: var(--dark);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.bazar-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.83rem;
+  font-weight: 600;
+}
+
+.bazar-desc {
+  color: var(--text-muted);
+  font-size: 0.94rem;
+  line-height: 1.6;
+  margin-bottom: 18px;
+}
+
+.bazar-pago-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+
+.bazar-pago-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.bazar-pago-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-light);
+  margin-bottom: 2px;
+}
+
+.bazar-cuota {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--primary-text);
+  line-height: 1.1;
+}
+
+.bazar-cuota small {
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.bazar-limite {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--dark);
+}
+
+.bazar-pago-accion {
+  display: flex;
+  align-items: center;
+}
+
+.pago-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow-xs);
+}
+
+.pago-card strong {
+  color: var(--dark);
+  display: block;
+  margin-bottom: 2px;
+}
+
+.pago-meta {
+  color: var(--text-light);
+  font-size: 0.85rem;
+}
+
+.pago-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.pago-status.e-pendiente {
+  background: var(--primary-soft);
+  color: var(--primary-text);
+  border-color: var(--primary-border);
+}
+
+.pago-status.e-aprobado {
+  background: var(--success-bg);
+  color: var(--success-text);
+  border-color: var(--success-border);
+}
+
+.pago-status.e-rechazado {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  border-color: var(--danger-border);
+}
+
+.empty-state {
+  background: var(--surface-muted);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 28px 20px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.empty-state strong {
+  display: block;
+  color: var(--dark);
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+
+.empty-state p {
+  font-size: 0.9rem;
+}
+
+@media (max-width: 640px) {
+  .expositor-main {
+    padding: 96px 16px 56px;
+  }
+  .expositor-welcome {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 22px;
+  }
+  .expositor-welcome h1 {
+    font-size: 1.45rem;
+  }
+  .bazar-card {
+    padding: 20px;
+  }
+  .bazar-pago-box {
+    align-items: stretch;
+  }
+  .bazar-pago-accion,
+  .bazar-pago-accion .btn {
+    width: 100%;
+  }
+  .bazar-pago-accion .btn {
+    justify-content: center;
+  }
+}

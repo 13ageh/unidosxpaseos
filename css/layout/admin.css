@@ -11,16 +11,53 @@
   padding: 0 20px 60px;
 }
 
-.admin-header {
+.admin-welcome {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 22px;
+  gap: 20px;
+  background: linear-gradient(135deg, #FFF7ED 0%, #FFFFFF 60%, #FFF7ED 100%);
+  border: 1px solid var(--primary-border);
+  border-radius: var(--radius-lg);
+  padding: 24px 28px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-sm);
 }
-.admin-header h1 {
-  font-size: 1.75rem;
+
+.admin-welcome-eyebrow {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--primary-text);
+  margin-bottom: 6px;
+}
+
+.admin-welcome h1 {
+  font-size: 1.65rem;
   color: var(--dark);
   letter-spacing: -0.025em;
+  margin-bottom: 4px;
+}
+
+.admin-welcome p {
+  color: var(--text-muted);
+  font-size: 0.94rem;
+}
+
+.admin-welcome-avatar {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.35rem;
+  box-shadow: 0 6px 16px -4px rgba(234, 88, 12, 0.45);
 }
 
 /* Pestañas tipo segmented control */

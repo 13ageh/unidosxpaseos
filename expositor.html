@@ -8,24 +8,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
-  <style>
-    .expositor-main { max-width: 720px; margin: 0 auto; padding: 112px 20px 64px; }
-    .expositor-main h1 { line-height: 1.2; margin-bottom: 8px; font-size: 1.8rem; color: var(--dark); letter-spacing: -0.02em; }
-    .expositor-main > p { color: var(--text-muted); margin-bottom: 8px; }
-    .expositor-main h2 { margin: 30px 0 14px; font-size: 1.15rem; color: var(--dark); letter-spacing: -0.015em; }
-    .tarjeta {
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-sm);
-      padding: 22px;
-      margin-bottom: 16px;
-      overflow-wrap: anywhere;
-    }
-    .tarjeta h3 { color: var(--dark); margin-bottom: 8px; }
-    .tarjeta p { color: var(--text-muted); font-size: 0.93rem; margin-bottom: 6px; }
-    .cuota { font-size: 1.5rem; font-weight: 800; color: var(--primary-text); margin: 12px 0; }
-  </style>
 </head>
 <body class="expositor-page">
   <header class="navbar">
@@ -41,11 +23,19 @@
   </header>
 
   <main class="expositor-main">
-    <h1>Hola, <span id="nombre"></span></h1>
-    <p>Consulta los próximos bazares y paga tu lugar con tarjeta a través de Mercado Pago.</p>
-    <h2>Próximos bazares</h2>
+    <section class="expositor-welcome" aria-live="polite">
+      <div>
+        <span class="expositor-eyebrow">Panel de expositores</span>
+        <h1 id="expositor-welcome-title">Bienvenido Expositor</h1>
+        <p>Consulta los próximos bazares y paga tu lugar con tarjeta a través de Mercado Pago.</p>
+      </div>
+      <div class="expositor-welcome-avatar" id="expositor-avatar" aria-hidden="true">E</div>
+    </section>
+
+    <h2 class="expositor-section-title">Próximos bazares</h2>
     <div id="bazares">Cargando…</div>
-    <h2>Mis pagos</h2>
+
+    <h2 class="expositor-section-title">Mis pagos</h2>
     <div id="pagos"></div>
   </main>
 
