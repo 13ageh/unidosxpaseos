@@ -217,3 +217,50 @@ input, select, textarea, button { font-family: inherit; }
   from { opacity: 0; transform: translateY(-8px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* ===== Mostrar / ocultar contraseña ===== */
+.password-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.password-field input[type="password"],
+.password-field input[type="text"] {
+  width: 100%;
+  padding-right: 46px !important;
+}
+
+.toggle-password {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-light);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.toggle-password:hover {
+  color: var(--primary-text);
+  background: var(--primary-soft);
+}
+
+.toggle-password:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.18);
+}
+
+.toggle-password svg {
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}

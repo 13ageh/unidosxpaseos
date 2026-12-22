@@ -1,6 +1,8 @@
 import { mostrarToast } from './toast.js';
+import { initPasswordToggle } from './passwordToggle.js';
 
 export function initModals() {
+  initPasswordToggle();
   window.abrirModal = function (idModal) {
     const modal = document.getElementById(idModal);
     if (modal) {

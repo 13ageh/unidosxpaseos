@@ -1,4 +1,6 @@
 // Menú con el nombre de la persona y ventana "Mi perfil".
+import { initPasswordToggle, resetPasswordToggles } from './modules/passwordToggle.js';
+
 const API = 'https://api.unidosxpaseos.com.mx/api';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -199,9 +201,36 @@ const FORMULARIOS = `
   </form>
   <form class="perfil-form" data-form="password">
     <h3>Cambiar contraseña</h3>
-    <label>Contraseña actual<input name="actual" type="password" required autocomplete="current-password"></label>
-    <label>Nueva contraseña (mínimo 8 caracteres)<input name="nueva" type="password" required minlength="8" maxlength="72" autocomplete="new-password"></label>
-    <label>Repite la nueva contraseña<input name="repetir" type="password" required minlength="8" maxlength="72" autocomplete="new-password"></label>
+    <label>Contraseña actual
+      <div class="password-field">
+        <input name="actual" type="password" required autocomplete="current-password">
+        <button type="button" class="toggle-password" aria-label="Mostrar contraseña" title="Mostrar contraseña" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
+    </label>
+    <label>Nueva contraseña (mínimo 8 caracteres)
+      <div class="password-field">
+        <input name="nueva" type="password" required minlength="8" maxlength="72" autocomplete="new-password">
+        <button type="button" class="toggle-password" aria-label="Mostrar contraseña" title="Mostrar contraseña" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
+    </label>
+    <label>Repite la nueva contraseña
+      <div class="password-field">
+        <input name="repetir" type="password" required minlength="8" maxlength="72" autocomplete="new-password">
+        <button type="button" class="toggle-password" aria-label="Mostrar contraseña" title="Mostrar contraseña" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
+    </label>
     <button type="submit" class="btn btn-primary">Cambiar contraseña</button>
     <p class="perfil-msg" role="status"></p>
   </form>
@@ -221,6 +250,8 @@ function crearDialogo(alGuardar) {
   d.setAttribute('aria-labelledby', 'perfil-titulo');
   d.innerHTML = FORMULARIOS;
   document.body.appendChild(d);
+
+  initPasswordToggle();
 
   d.querySelector('.perfil-x').addEventListener('click', () => d.close());
   d.addEventListener('click', e => { if (e.target === d) d.close(); });
@@ -273,6 +304,7 @@ async function abrirPerfil(alGuardar) {
   aviso(datos, '');
   aviso(clave, '');
   clave.reset();
+  resetPasswordToggles(dialogo);
   dialogo.showModal();
   try {
     const yo = await llamar('/auth/me');

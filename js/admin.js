@@ -1,7 +1,9 @@
 import { montarMenuUsuario, llamar as api, usuarioActual } from './perfil.js';
 import { mostrarToast } from './modules/toast.js';
+import { initPasswordToggle } from './modules/passwordToggle.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
+  initPasswordToggle();
   const $ = id => document.getElementById(id);
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
